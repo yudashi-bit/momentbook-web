@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MomentBook · אלבום לכל אירוע</title>
+<meta name="description" content="מעלים תמונות מהאירוע, וכל אחד מקבל אלבום.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#1666c5; --navy:#0f4c92; --ink:#2b2440; --muted:#6b6880; --sky:#eaf4fd; --line:#e6e9f0; --red:#d32f3a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:720px; margin:0 auto; padding:20px 16px calc(110px + env(safe-area-inset-bottom)); }
+  header { text-align:center; padding:10px 0 6px; }
+  .brand { font-family:'Great Vibes',cursive; font-size:44px; line-height:1; color:var(--ink); direction:ltr; }
+  .tag { color:var(--muted); font-size:14px; margin-top:2px; }
+  .hearts { display:block; margin:0 auto 2px; }
+  h1 { font-size:26px; font-weight:800; margin:18px 0 4px; text-align:center; }
+  .sub { text-align:center; color:var(--muted); margin:0 0 18px; font-size:15px; }
+  .card { background:var(--sky); border-radius:18px; padding:16px; margin:14px 0; }
+  label { display:block; font-weight:500; margin-bottom:6px; }
+  input[type=text] { width:100%; font:inherit; font-size:18px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; }
+  input[type=text]:focus { outline:none; border-color:var(--blue); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font:inherit; font-size:19px; font-weight:700; color:#fff; background:var(--blue); border:0; border-radius:14px; padding:15px; cursor:pointer; }
+  .btn:disabled { opacity:.55; }
+  .btn.ghost { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
+  .bar .inner { max-width:720px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  @media (min-width:560px){ .grid { grid-template-columns:repeat(4,1fr); } }
+  .grid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:6px; background:#f1f3f7; }
+  .count { font-weight:700; margin:22px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .count a { font-weight:500; color:var(--blue); text-decoration:none; font-size:15px; }
+  .progress { height:8px; background:#dde6f2; border-radius:99px; overflow:hidden; margin-top:10px; }
+  .progress i { display:block; height:100%; width:0; background:var(--blue); transition:width .2s; }
+  .note { font-size:14px; color:var(--muted); text-align:center; margin-top:8px; }
+  .ok { color:#1d7a46; font-weight:700; text-align:center; margin-top:10px; }
+  .err { color:var(--red); text-align:center; margin-top:10px; }
+  .empty { text-align:center; color:var(--muted); padding:28px 10px; }
+  .lb { position:fixed; inset:0; background:rgba(10,12,20,.94); display:none; align-items:center; justify-content:center; z-index:9; }
+  .lb.on { display:flex; }
+  .lb img { max-width:100%; max-height:84vh; }
+  .lb .x { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:16px; color:#fff; font-size:30px; background:none; border:0; }
+  .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
+  .print { text-align:center; margin:28px 0 0; padding:18px; border:1.5px dashed #c9d6ea; border-radius:16px; }
+  .print b { display:block; font-size:17px; margin-bottom:4px; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="hearts" width="64" height="58" viewBox="-75 -78 150 120" aria-hidden="true">
+      <defs><path id="ht" d="M0,-34 c-8,-18 -32,-12 -28,6 c4,14 28,28 28,28 c0,0 24,-14 28,-28 c4,-18 -20,-24 -28,-6z"/></defs>
+      <g style="mix-blend-mode:multiply">
+        <use href="#ht" fill="#ff9f43" opacity=".92" transform="rotate(-62)"/>
+        <use href="#ht" fill="#ff4f81" opacity=".9" transform="rotate(-21) scale(1.1)"/>
+        <use href="#ht" fill="#9b5cff" opacity=".86" transform="rotate(21) scale(1.1)"/>
+        <use href="#ht" fill="#2f8cff" opacity=".86" transform="rotate(62)"/>
+      </g>
+      <path d="M0,0 L0,42" stroke="#d32f3a" stroke-width="3"/>
+    </svg>
+    <div class="brand">MomentBook</div>
+    <div class="tag">אלבום לכל אירוע</div>
+  </header>
+
+  <!-- No code in the link: ask for it -->
+  <section id="ask" class="hide">
+    <h1>הצטרפות לאירוע</h1>
+    <p class="sub">הקלידו את הקוד שקיבלתם מהמארגנים</p>
+    <div class="card">
+      <label for="code">קוד האירוע</label>
+      <input id="code" type="text" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="למשל K7PQ2X" dir="ltr" style="text-align:center;letter-spacing:4px">
+      <div style="height:12px"></div>
+      <button class="btn" id="go">כניסה</button>
+      <div id="askErr" class="err hide"></div>
+    </div>
+  </section>
+
+  <section id="ev" class="hide">
+    <h1 id="title"></h1>
+    <p class="sub">מעלים תמונות מהאירוע, וכולם רואים את כל התמונות במקום אחד.</p>
+
+    <div class="card" id="nameCard">
+      <label for="name">איך קוראים לך?</label>
+      <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="השם שלך">
+      <div class="note">כדי שכולם ידעו מי צילם 📸</div>
+    </div>
+
+    <div id="upState" class="hide">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="note" id="upText"></div>
+    </div>
+    <div id="upOk" class="ok hide"></div>
+    <div id="upErr" class="err hide"></div>
+
+    <div class="count"><span id="count"></span><a href="#" id="refresh">רענון</a></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
+
+    <div class="print">
+      <b>רוצים אלבום מודפס מהאירוע?</b>
+      <span class="note">את כל התמונות האלה אפשר להפוך לאלבום מעוצב, עם משלוח עד הבית, באפליקציית MomentBook.</span>
+    </div>
+  </section>
+
+  <section id="bad" class="hide">
+    <h1>לא מצאנו את האירוע</h1>
+    <p class="sub">כדאי לבדוק את הקוד, או לסרוק שוב את ה-QR.</p>
+    <button class="btn ghost" onclick="location.href=location.pathname">הקלדת קוד</button>
+  </section>
+</div>
+
+<div class="bar hide" id="bar0">
+  <div class="inner">
+    <input id="files" type="file" accept="image/*" multiple class="hide">
+    <button class="btn" id="add">📷 הוספת תמונות</button>
+  </div>
+</div>
+
+<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה</div></div>
+
+<script>
+const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co';
+const KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
+const H = { apikey: KEY };
+const $ = id => document.getElementById(id);
+const show = (el, on = true) => el.classList.toggle('hide', !on);
+
+async function rpc(name, body) {
+  const r = await fetch(`${API}/rest/v1/rpc/${name}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(name + ' ' + r.status);
+  return r.json();
+}
+
+let ev = null;
+const params = new URLSearchParams(location.search);
+const code = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+$('name').value = localStorage.getItem('mb-name') || '';
+$('name').addEventListener('change', () => localStorage.setItem('mb-name', $('name').value.trim()));
+
+async function start() {
+  if (!code) { show($('ask')); return; }
+  try {
+    const [e] = await rpc('join_event', { p_code: code });
+    if (!e) { show($('bad')); return; }
+    ev = e;
+    $('title').textContent = e.title;
+    document.title = e.title + ' · MomentBook';
+    show($('ev')); show($('bar0'));
+    load();
+  } catch { show($('bad')); }
+}
+$('go').onclick = () => {
+  const c = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length !== 6) { $('askErr').textContent = 'הקוד הוא 6 אותיות ומספרים.'; show($('askErr')); return; }
+  location.search = '?c=' + c;
+};
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+
+async function load() {
+  const rows = await rpc('event_photos_list', { p_code: ev.code });
+  $('count').textContent = rows.length ? `${rows.length} תמונות` : '';
+  show($('empty'), !rows.length);
+  const g = $('grid'); g.innerHTML = '';
+  for (const p of rows) {
+    const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
+    const img = new Image(); img.loading = 'lazy'; img.src = url; img.alt = p.uploader ? 'צולם על ידי ' + p.uploader : '';
+    img.onclick = () => { $('lbimg').src = url; $('lb').classList.add('on'); };
+    g.appendChild(img);
+  }
+}
+$('refresh').onclick = e => { e.preventDefault(); load(); };
+$('lbx').onclick = () => $('lb').classList.remove('on');
+$('lb').onclick = e => { if (e.target === $('lb')) $('lb').classList.remove('on'); };
+
+$('add').onclick = () => {
+  if (!$('name').value.trim()) { $('name').focus(); $('nameCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  localStorage.setItem('mb-name', $('name').value.trim());
+  $('files').click();
+};
+$('files').onchange = async () => {
+  const files = [...$('files').files]; $('files').value = '';
+  if (!files.length) return;
+  show($('upOk'), false); show($('upErr'), false); show($('upState'));
+  $('add').disabled = true;
+  let ok = 0, fail = 0;
+  for (let i = 0; i < files.length; i++) {
+    $('upText').textContent = `מעלה ${i + 1} מתוך ${files.length}…`;
+    $('bar').style.width = (100 * i / files.length) + '%';
+    try { await uploadOne(files[i]); ok++; } catch (e) { console.log(e); fail++; }
+  }
+  $('bar').style.width = '100%';
+  show($('upState'), false); $('add').disabled = false;
+  if (ok) { $('upOk').textContent = ok === 1 ? 'התמונה עלתה, תודה! 💙' : `${ok} תמונות עלו, תודה! 💙`; show($('upOk')); }
+  if (fail) { $('upErr').textContent = `${fail} תמונות לא עלו. כדאי לבדוק את האינטרנט ולנסות שוב.`; show($('upErr')); }
+  load();
+};
+
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+async function uploadOne(file) {
+  const taken = await exifDate(file).catch(() => null);
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const s = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, 0, 0, w, h); bmp.close?.();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  c.width = c.height = 0; // free memory on iPhone
+  const path = `${ev.id}/${rid()}.jpg`;
+  const r = await fetch(`${API}/storage/v1/object/event-photos/${path}`, { method: 'POST', headers: { ...H, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob });
+  if (!r.ok) throw new Error('upload ' + r.status);
+  await rpc('add_event_photo', { p_code: ev.code, p_path: path, p_uploader: $('name').value.trim(), p_w: w, p_h: h, p_taken: taken });
+}
+
+/** Reads DateTimeOriginal from a JPEG's EXIF, so the album keeps photos in the order they were taken. */
+async function exifDate(file) {
+  const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+  if (v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o + 4 < v.byteLength) {
+    const m = v.getUint16(o), len = v.getUint16(o + 2);
+    if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+      const t = o + 10, le = v.getUint16(t) === 0x4949;
+      const u16 = p => v.getUint16(t + p, le), u32 = p => v.getUint32(t + p, le);
+      const find = (ifd, tag) => { const n = u16(ifd); for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return 0; };
+      const ex = find(u32(4), 0x8769); if (!ex) return null;
+      const d = find(u32(ex + 8), 0x9003); if (!d) return null;
+      let s = ''; const at = u32(d + 8); for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(t + at + i));
+      const q = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(s);
+      return q ? new Date(+q[1], q[2] - 1, +q[3], +q[4], +q[5], +q[6]).toISOString() : null;
+    }
+    o += 2 + len;
+  }
+  return null;
+}
+start();
+</script>
+</body>
+</html>
