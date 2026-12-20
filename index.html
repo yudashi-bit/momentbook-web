@@ -144,6 +144,12 @@
       <div class="note" id="orderNum"></div>
       <div class="note">ניצור איתך קשר בקרוב לאישור ולתשלום.</div>
     </div>
+    <div class="card" id="appPromo" style="background:#fff8e1;margin-top:18px">
+      <b style="font-size:18px">ואם יש לכם אלפי תמונות בגלריה? ✨</b>
+      <div style="font-size:15px;margin:6px 0 12px;color:var(--muted)">MomentBook מכינה לבד אלבומים מהחגים, מימי ההולדת ומהטיולים שלכם, ומנקה כפולות ותמונות מטושטשות. הכול בתוך הטלפון.</div>
+      <a class="btn" id="appLink" style="text-decoration:none">להורדת האפליקציה</a>
+      <div class="note hide" id="appSoon">האפליקציה תגיע ל-App Store בקרוב.</div>
+    </div>
   </section>
 
   <section id="bad" class="hide">
@@ -163,6 +169,11 @@
 <div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה</div></div>
 
 <script>
+// App Store link: fill in once the app is published (leave empty until then).
+const APP_URL = '';
+function appPromo() { const a = document.getElementById('appLink'); if (APP_URL) a.href = APP_URL; else { a.classList.add('hide'); document.getElementById('appSoon').classList.remove('hide'); } }
+document.addEventListener('DOMContentLoaded', appPromo);
+
 const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co';
 const KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
 const H = { apikey: KEY };
