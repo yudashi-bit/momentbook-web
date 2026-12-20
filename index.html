@@ -47,6 +47,15 @@
   .print { text-align:center; margin:28px 0 0; padding:18px; border:1.5px dashed #c9d6ea; border-radius:16px; }
   .print b { display:block; font-size:17px; margin-bottom:4px; }
   .hide { display:none !important; }
+  .seg { display:flex; gap:8px; }
+  .seg button { flex:1; font:inherit; font-size:15px; padding:11px 6px; border-radius:12px; border:1.5px solid var(--line); background:#fff; color:var(--ink); }
+  .seg button.on { border-color:var(--blue); background:#fff; color:var(--blue); font-weight:700; box-shadow:0 0 0 1px var(--blue) inset; }
+  .qty { display:flex; align-items:center; gap:18px; }
+  .qty button { width:46px; height:46px; border-radius:50%; border:1.5px solid var(--blue); background:#fff; color:var(--blue); font-size:24px; }
+  .qty span { font-size:22px; font-weight:700; min-width:24px; text-align:center; }
+  .fields label { margin-top:12px; font-weight:500; }
+  .fields input { margin-top:5px; font-weight:400; }
+  h2 { font-weight:800; }
 </style>
 </head>
 <body>
@@ -100,9 +109,40 @@
     <div class="grid" id="grid"></div>
     <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
 
-    <div class="print">
-      <b>רוצים אלבום מודפס מהאירוע?</b>
-      <span class="note">את כל התמונות האלה אפשר להפוך לאלבום מעוצב, עם משלוח עד הבית, באפליקציית MomentBook.</span>
+    <div class="print" id="orderBox">
+      <b>רוצים אלבום מודפס מהאירוע? 📖</b>
+      <span class="note">אנחנו מעצבים אלבום מהתמונות של האירוע, מדפיסים בכריכה קשה ושולחים עד הבית.</span>
+      <div style="height:12px"></div>
+      <button class="btn" id="orderOpen">להזמנת אלבום</button>
+    </div>
+
+    <div class="card hide" id="orderForm">
+      <h2 style="margin:0 0 12px;font-size:21px">הזמנת אלבום מהאירוע</h2>
+      <label>איזה אלבום?</label>
+      <div class="seg" id="scope">
+        <button type="button" data-v="all" class="on">כל תמונות האירוע</button>
+        <button type="button" data-v="mine">רק התמונות שאני העליתי</button>
+      </div>
+      <label style="margin-top:14px">כמה עותקים?</label>
+      <div class="qty"><button type="button" id="minus">−</button><span id="copies">1</span><button type="button" id="plus">+</button></div>
+      <div class="fields">
+        <label>שם מלא<input type="text" id="o_name" autocomplete="name"></label>
+        <label>טלפון<input type="text" id="o_phone" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"></label>
+        <label>כתובת (רחוב ומספר)<input type="text" id="o_addr" autocomplete="street-address"></label>
+        <label>עיר<input type="text" id="o_city" autocomplete="address-level2"></label>
+        <label>מיקוד (לא חובה)<input type="text" id="o_zip" inputmode="numeric" autocomplete="postal-code"></label>
+        <label>מייל (לא חובה)<input type="text" id="o_email" inputmode="email" autocomplete="email" dir="ltr" style="text-align:right"></label>
+        <label>הערות (לא חובה)<input type="text" id="o_note"></label>
+      </div>
+      <div class="note" style="text-align:right;margin:6px 0 12px">אין תשלום עכשיו. ניצור איתך קשר בטלפון לאישור המחיר והעיצוב.</div>
+      <button class="btn" id="orderSend">שליחת ההזמנה</button>
+      <div id="orderErr" class="err hide"></div>
+    </div>
+    <div class="card hide" id="orderDone" style="text-align:center">
+      <div style="font-size:40px">🎉</div>
+      <b style="font-size:19px">ההזמנה התקבלה!</b>
+      <div class="note" id="orderNum"></div>
+      <div class="note">ניצור איתך קשר בקרוב לאישור ולתשלום.</div>
     </div>
   </section>
 
@@ -236,6 +276,28 @@ async function exifDate(file) {
   }
   return null;
 }
+// ---- album order from the page ----
+let scope = 'all', copies = 1;
+$('orderOpen').onclick = () => { show($('orderForm')); show($('orderBox'), false); $('o_name').value ||= $('name').value; $('orderForm').scrollIntoView({ behavior: 'smooth' }); };
+document.querySelectorAll('#scope button').forEach(b => b.onclick = () => {
+  scope = b.dataset.v; document.querySelectorAll('#scope button').forEach(x => x.classList.toggle('on', x === b));
+});
+$('minus').onclick = () => { copies = Math.max(1, copies - 1); $('copies').textContent = copies; };
+$('plus').onclick = () => { copies = Math.min(50, copies + 1); $('copies').textContent = copies; };
+$('orderSend').onclick = async () => {
+  const v = id => $(id).value.trim();
+  show($('orderErr'), false);
+  if (!v('o_name') || !v('o_phone') || !v('o_addr') || !v('o_city')) { $('orderErr').textContent = 'צריך שם, טלפון, כתובת ועיר.'; show($('orderErr')); return; }
+  if (scope === 'mine' && !v('name')) { $('orderErr').textContent = 'כדי לבחור "רק התמונות שלי", כתבו למעלה את השם שאיתו העליתם.'; show($('orderErr')); return; }
+  $('orderSend').disabled = true;
+  try {
+    const id = await rpc('create_album_request', { p_code: ev.code, p_scope: scope, p_uploader: v('name'), p_copies: copies,
+      p_name: v('o_name'), p_phone: v('o_phone'), p_email: v('o_email') || null, p_address1: v('o_addr'), p_city: v('o_city'), p_zip: v('o_zip') || null, p_note: v('o_note') || null });
+    $('orderNum').textContent = 'מספר הזמנה: ' + String(id).slice(0, 8).toUpperCase();
+    show($('orderForm'), false); show($('orderDone'));
+  } catch { $('orderErr').textContent = 'לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.'; show($('orderErr')); }
+  finally { $('orderSend').disabled = false; }
+};
 start();
 </script>
 </body>
