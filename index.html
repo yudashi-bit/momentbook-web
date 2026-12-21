@@ -200,7 +200,9 @@ async function start() {
     ev = e;
     $('title').textContent = e.title;
     document.title = e.title + ' · MomentBook';
-    show($('ev')); show($('bar0'));
+    show($('ev'));
+    if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; $('title').after(n); }
+    else show($('bar0'));
     load();
   } catch { show($('bad')); }
 }
