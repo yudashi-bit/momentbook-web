@@ -25,6 +25,10 @@
   input[type=text]:focus { outline:none; border-color:var(--blue); }
   .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font:inherit; font-size:19px; font-weight:700; color:#fff; background:var(--blue); border:0; border-radius:14px; padding:15px; cursor:pointer; }
   .btn:disabled { opacity:.55; }
+  .btn.cam { flex:1; flex-direction:column; gap:0; line-height:1.15; background:linear-gradient(135deg,#ff3d7f,#ff8a3d); }
+  .btn.cam small { font-size:12.5px; font-weight:500; opacity:.95; }
+  .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .5s; z-index:99; }
+  .flash.on { opacity:.9; transition:none; }
   .btn.ghost { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
   .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
   .bar .inner { max-width:720px; margin:0 auto; }
@@ -162,7 +166,11 @@
 <div class="bar hide" id="bar0">
   <div class="inner">
     <input id="files" type="file" accept="image/*" multiple class="hide">
-    <button class="btn" id="add">📷 הוספת תמונות</button>
+    <input id="shot" type="file" accept="image/*" capture="environment" class="hide">
+    <div style="display:flex;gap:8px">
+      <button class="btn cam" id="cam">📸 מצלמה חד-פעמית<small id="left"></small></button>
+      <button class="btn ghost" id="add" style="flex:0 0 38%">🖼️ מהגלריה</button>
+    </div>
   </div>
 </div>
 
@@ -202,7 +210,7 @@ async function start() {
     document.title = e.title + ' · MomentBook';
     show($('ev'));
     if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; $('title').after(n); }
-    else show($('bar0'));
+    else { show($('bar0')); showLeft(); }
     load();
   } catch { show($('bad')); }
 }
@@ -234,8 +242,30 @@ $('add').onclick = () => {
   localStorage.setItem('mb-name', $('name').value.trim());
   $('files').click();
 };
+// Disposable camera: shoot straight from the page, a roll of FILM shots per guest per event, each shot uploads at once.
+const FILM = 24;
+const filmKey = () => 'mb-film-' + (ev ? ev.code : '');
+const shotsLeft = () => Math.max(0, FILM - (+localStorage.getItem(filmKey()) || 0));
+function showLeft() { const n = shotsLeft(); $('left').textContent = n ? `נשארו ${n} מתוך ${FILM} תמונות` : 'הפילם נגמר'; $('cam').disabled = !n; }
+$('cam').onclick = () => {
+  if (!$('name').value.trim()) { $('name').focus(); $('nameCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  localStorage.setItem('mb-name', $('name').value.trim());
+  if (!shotsLeft()) return;
+  $('shot').click();
+};
+$('shot').onchange = async () => {
+  const f = [...$('shot').files]; $('shot').value = '';
+  if (!f.length) return;
+  const fl = document.createElement('div'); fl.className = 'flash on'; document.body.appendChild(fl);
+  requestAnimationFrame(() => requestAnimationFrame(() => fl.classList.remove('on'))); setTimeout(() => fl.remove(), 700);
+  localStorage.setItem(filmKey(), String(FILM - shotsLeft() + 1)); showLeft();
+  await uploadFiles(f);
+};
 $('files').onchange = async () => {
   const files = [...$('files').files]; $('files').value = '';
+  await uploadFiles(files);
+};
+async function uploadFiles(files) {
   if (!files.length) return;
   show($('upOk'), false); show($('upErr'), false); show($('upState'));
   $('add').disabled = true;
@@ -250,7 +280,7 @@ $('files').onchange = async () => {
   if (ok) { $('upOk').textContent = ok === 1 ? 'התמונה עלתה, תודה! 💙' : `${ok} תמונות עלו, תודה! 💙`; show($('upOk')); }
   if (fail) { $('upErr').textContent = `${fail} תמונות לא עלו. כדאי לבדוק את האינטרנט ולנסות שוב.`; show($('upErr')); }
   load();
-};
+}
 
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 async function uploadOne(file) {
