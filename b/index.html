@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>כותבים ברכה · MomentBook</title>
+<meta name="description" content="כותבים ברכה, מוסיפים תמונה, ומכל הברכות יוצא ספר.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&family=Gveret+Levin&family=Playpen+Sans+Hebrew&family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <section id="s-load" class="center"><p class="soft">טוען…</p></section>
+
+  <section id="s-bad" class="hide center">
+    <h1 id="badT">לא מצאנו את הספר</h1>
+    <p id="badP">כדאי לפתוח שוב את הקישור שקיבלתם, או לסרוק שוב את הקוד.</p>
+    <button class="btn alt hide" id="retry">לנסות שוב</button>
+  </section>
+
+  <section id="s-open" class="hide center">
+    <h1 class="title"></h1>
+    <p>כותבים ברכה, ואם רוצים מוסיפים תמונה.<br>מכל הברכות יוצא ספר.</p>
+    <div class="box hide" id="surprise"><b>זו הפתעה!</b> לא מספרים על זה.</div>
+    <p class="soft" id="until" style="margin-top:14px"></p>
+    <button class="btn" id="begin">לכתוב ברכה</button>
+  </section>
+
+  <section id="s-closed" class="hide center">
+    <h1 class="title"></h1>
+    <p>כתיבת הברכות הסתיימה. תודה לכל מי שכתב!</p>
+  </section>
+
+  <section id="s-write" class="hide">
+    <h1>הברכה שלך</h1>
+    <label for="name">ממי הברכה?</label>
+    <input id="name" type="text" maxlength="60" autocomplete="name" placeholder="למשל: מיכל ומאיה">
+    <label for="body">מה כותבים?</label>
+    <textarea id="body" maxlength="1500"></textarea>
+    <div class="row"><button class="link" id="idea" type="button">אין רעיון? עזרה בהתחלה</button><span class="soft" id="left"></span></div>
+    <label id="fl">באיזה כתב?</label>
+    <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="fl"></div>
+    <label>תמונה <small>(לא חובה)</small></label>
+    <input id="file" type="file" accept="image/*" class="hide">
+    <button class="btn alt" id="pick" type="button" style="margin-top:0">להוסיף תמונה</button>
+    <div class="pic hide" id="pic"><img id="thumb" alt="התמונה שבחרת"><div><button class="link" id="swap" type="button">להחליף</button><br><button class="link" id="drop" type="button">להוריד</button></div></div>
+    <div class="err hide" id="err1" role="alert"></div>
+    <button class="btn" id="see">לראות איך זה יוצא</button>
+  </section>
+
+  <section id="s-see" class="hide">
+    <h1>ככה הברכה נראית</h1>
+    <div class="card"><img id="cImg" alt=""><div class="txt" id="cTxt"></div><div class="by" id="cBy"></div></div>
+    <p class="soft center">רק מי שמארגן את הספר רואה את הברכות. העיצוב בספר יכול להיות קצת שונה.</p>
+    <div class="err hide" id="err2" role="alert"></div>
+    <button class="btn" id="send">לשלוח את הברכה</button>
+    <button class="btn alt" id="back">לתקן משהו</button>
+  </section>
+
+  <section id="s-done" class="hide center">
+    <h1>הברכה נשלחה, תודה!</h1>
+    <p>היא תיכנס לספר.</p>
+    <p class="soft" id="fixNote"></p>
+    <button class="btn alt" id="fix">לתקן את הברכה</button>
+    <button class="btn alt" id="again">לכתוב ברכה ממישהו אחר</button>
+  </section>
+  <footer>MomentBook · אלבום לכל אירוע</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
