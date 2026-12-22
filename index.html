@@ -205,6 +205,7 @@ async function start() {
   try {
     const [e] = await rpc('join_event', { p_code: code });
     if (!e) { show($('bad')); return; }
+    if (e.mode === 'greetings') { location.replace('b/?c=' + code); return; } // a greetings book has its own page
     ev = e;
     $('title').textContent = e.title;
     document.title = e.title + ' · MomentBook';
