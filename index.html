@@ -5,45 +5,44 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MomentBook · אלבום לכל אירוע</title>
 <meta name="description" content="מעלים תמונות מהאירוע, וכל אחד מקבל אלבום.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fbf7f0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Bellefair&family=Frank+Ruhl+Libre:wght@900&display=swap" rel="stylesheet">
 <style>
-  :root { --blue:#1666c5; --navy:#0f4c92; --ink:#2b2440; --muted:#6b6880; --sky:#eaf4fd; --line:#e6e9f0; --red:#d32f3a; }
+  :root { --accent:#2a1a12; --ink:#2a1a12; --muted:#75685d; --paper:#fbf7f0; --sky:#f3ebdf; --line:#e6dccd; --red:#b3122e; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:#fff; }
+  body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:var(--paper); }
   .wrap { max-width:720px; margin:0 auto; padding:20px 16px calc(110px + env(safe-area-inset-bottom)); }
-  header { text-align:center; padding:10px 0 6px; }
-  .brand { font-family:'Great Vibes',cursive; font-size:44px; line-height:1; color:var(--ink); direction:ltr; }
-  .tag { color:var(--muted); font-size:14px; margin-top:2px; }
-  .hearts { display:block; margin:0 auto 2px; }
-  h1 { font-size:26px; font-weight:800; margin:18px 0 4px; text-align:center; }
-  .sub { text-align:center; color:var(--muted); margin:0 0 18px; font-size:15px; }
+  header { text-align:center; padding:6px 0 0; }
+  .brand { font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:22px; line-height:1.3; color:var(--ink); direction:ltr; }
+  .brand i { font-style:normal; color:var(--red); }
+  h1 { font-family:Bellefair,Heebo,serif; font-size:44px; line-height:1.12; font-weight:400; margin:20px 0 10px; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
+  .sub { font-family:Bellefair,Heebo,serif; text-align:center; color:#5d5046; margin:0 0 18px; font-size:20px; line-height:1.35; }
   .card { background:var(--sky); border-radius:18px; padding:16px; margin:14px 0; }
   label { display:block; font-weight:500; margin-bottom:6px; }
   input[type=text] { width:100%; font:inherit; font-size:18px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; }
-  input[type=text]:focus { outline:none; border-color:var(--blue); }
-  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font:inherit; font-size:19px; font-weight:700; color:#fff; background:var(--blue); border:0; border-radius:14px; padding:15px; cursor:pointer; }
+  input[type=text]:focus { outline:none; border-color:var(--accent); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font:inherit; font-size:19px; font-weight:700; color:#fff; background:var(--accent); border:0; border-radius:30px; padding:15px; cursor:pointer; }
   .btn:disabled { opacity:.55; }
   .btn.cam { flex:1; flex-direction:column; gap:0; line-height:1.15; background:#b3122e; font-size:22px; padding:16px; }
   .btn.cam small { font-size:12.5px; font-weight:500; opacity:.95; }
   .ask { position:fixed; inset:0; z-index:20; background:rgba(10,12,20,.55); display:flex; align-items:flex-end; justify-content:center; }
-  .ask form { width:100%; max-width:720px; background:#fff; border-radius:24px 24px 0 0; padding:22px 18px calc(18px + env(safe-area-inset-bottom)); }
-  .ask b { display:block; text-align:center; font-size:21px; margin-bottom:12px; }
+  .ask form { width:100%; max-width:720px; background:var(--paper); border-radius:24px 24px 0 0; padding:22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .ask b { display:block; text-align:center; font-family:Bellefair,Heebo,serif; font-weight:400; font-size:28px; line-height:1.2; margin-bottom:14px; }
   .ask .btn { margin-top:12px; }
   .link { display:block; margin:12px auto 0; background:none; border:0; font:inherit; font-size:15px; color:var(--muted); text-decoration:underline; min-height:44px; }
   .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .5s; z-index:99; }
   .flash.on { opacity:.9; transition:none; }
-  .btn.ghost { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
-  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); }
+  .btn.ghost { background:#fff; color:var(--accent); border:1px solid #d9ccba; }
+  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--paper); border-top:1px solid var(--line); }
   .bar .inner { max-width:720px; margin:0 auto; }
   .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
   @media (min-width:560px){ .grid { grid-template-columns:repeat(4,1fr); } }
-  .grid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:6px; background:#f1f3f7; }
+  .grid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:3px; background:#efe6d9; }
   .count { font-weight:700; margin:22px 0 10px; display:flex; justify-content:space-between; align-items:center; }
-  .count a { font-weight:500; color:var(--blue); text-decoration:none; font-size:15px; }
-  .progress { height:8px; background:#dde6f2; border-radius:99px; overflow:hidden; margin-top:10px; }
-  .progress i { display:block; height:100%; width:0; background:var(--blue); transition:width .2s; }
+  .count a { font-weight:500; color:var(--muted); text-decoration:none; font-size:15px; }
+  .progress { height:8px; background:#eadfce; border-radius:99px; overflow:hidden; margin-top:10px; }
+  .progress i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
   .note { font-size:14px; color:var(--muted); text-align:center; margin-top:8px; }
   .ok { color:#1d7a46; font-weight:700; text-align:center; margin-top:10px; }
   .err { color:var(--red); text-align:center; margin-top:10px; }
@@ -57,14 +56,14 @@
   .lb img { max-width:100%; max-height:84vh; }
   .lb .x { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:16px; color:#fff; font-size:30px; background:none; border:0; }
   .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
-  .print { text-align:center; margin:28px 0 0; padding:18px; border:1.5px dashed #c9d6ea; border-radius:16px; }
+  .print { text-align:center; margin:28px 0 0; padding:18px; border:1.5px dashed #d9ccba; border-radius:16px; }
   .print b { display:block; font-size:17px; margin-bottom:4px; }
   .hide { display:none !important; }
   .seg { display:flex; gap:8px; }
   .seg button { flex:1; font:inherit; font-size:15px; padding:11px 6px; border-radius:12px; border:1.5px solid var(--line); background:#fff; color:var(--ink); }
-  .seg button.on { border-color:var(--blue); background:#fff; color:var(--blue); font-weight:700; box-shadow:0 0 0 1px var(--blue) inset; }
+  .seg button.on { border-color:var(--accent); background:#fff; color:var(--accent); font-weight:700; box-shadow:0 0 0 1px var(--accent) inset; }
   .qty { display:flex; align-items:center; gap:18px; }
-  .qty button { width:46px; height:46px; border-radius:50%; border:1.5px solid var(--blue); background:#fff; color:var(--blue); font-size:24px; }
+  .qty button { width:46px; height:46px; border-radius:50%; border:1.5px solid var(--accent); background:#fff; color:var(--accent); font-size:24px; }
   .qty span { font-size:22px; font-weight:700; min-width:24px; text-align:center; }
   .fields label { margin-top:12px; font-weight:500; }
   .fields input { margin-top:5px; font-weight:400; }
@@ -74,18 +73,7 @@
 <body>
 <div class="wrap">
   <header>
-    <svg class="hearts" width="64" height="58" viewBox="-75 -78 150 120" aria-hidden="true">
-      <defs><path id="ht" d="M0,-34 c-8,-18 -32,-12 -28,6 c4,14 28,28 28,28 c0,0 24,-14 28,-28 c4,-18 -20,-24 -28,-6z"/></defs>
-      <g style="mix-blend-mode:multiply">
-        <use href="#ht" fill="#ff9f43" opacity=".92" transform="rotate(-62)"/>
-        <use href="#ht" fill="#ff4f81" opacity=".9" transform="rotate(-21) scale(1.1)"/>
-        <use href="#ht" fill="#9b5cff" opacity=".86" transform="rotate(21) scale(1.1)"/>
-        <use href="#ht" fill="#2f8cff" opacity=".86" transform="rotate(62)"/>
-      </g>
-      <path d="M0,0 L0,42" stroke="#d32f3a" stroke-width="3"/>
-    </svg>
-    <div class="brand">MomentBook</div>
-    <div class="tag">אלבום לכל אירוע</div>
+    <div class="brand">Moment<i>Book</i></div>
   </header>
 
   <!-- No code in the link: ask for it -->
