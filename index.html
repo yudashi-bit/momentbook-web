@@ -25,12 +25,17 @@
   input[type=text]:focus { outline:none; border-color:var(--blue); }
   .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font:inherit; font-size:19px; font-weight:700; color:#fff; background:var(--blue); border:0; border-radius:14px; padding:15px; cursor:pointer; }
   .btn:disabled { opacity:.55; }
-  .btn.cam { flex:1; flex-direction:column; gap:0; line-height:1.15; background:linear-gradient(135deg,#ff3d7f,#ff8a3d); }
+  .btn.cam { flex:1; flex-direction:column; gap:0; line-height:1.15; background:#b3122e; font-size:22px; padding:16px; }
   .btn.cam small { font-size:12.5px; font-weight:500; opacity:.95; }
+  .ask { position:fixed; inset:0; z-index:20; background:rgba(10,12,20,.55); display:flex; align-items:flex-end; justify-content:center; }
+  .ask form { width:100%; max-width:720px; background:#fff; border-radius:24px 24px 0 0; padding:22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .ask b { display:block; text-align:center; font-size:21px; margin-bottom:12px; }
+  .ask .btn { margin-top:12px; }
+  .link { display:block; margin:12px auto 0; background:none; border:0; font:inherit; font-size:15px; color:var(--muted); text-decoration:underline; min-height:44px; }
   .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .5s; z-index:99; }
   .flash.on { opacity:.9; transition:none; }
   .btn.ghost { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
-  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
+  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); }
   .bar .inner { max-width:720px; margin:0 auto; }
   .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
   @media (min-width:560px){ .grid { grid-template-columns:repeat(4,1fr); } }
@@ -98,13 +103,7 @@
 
   <section id="ev" class="hide">
     <h1 id="title"></h1>
-    <p class="sub">מצלמים באירוע ומעלים לכאן. נותנים לב לתמונות שאהבתם, והן ייכנסו קודם לאלבום.</p>
-
-    <div class="card" id="nameCard">
-      <label for="name">איך קוראים לך?</label>
-      <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="השם שלך">
-      <div class="note">כדי שכולם ידעו מי צילם 📸</div>
-    </div>
+    <p class="sub">מצלמים, והתמונה נכנסת ישר לאלבום. נותנים לב לתמונות שאהבתם, והן ייכנסו קודם.</p>
 
     <div id="upState" class="hide">
       <div class="progress"><i id="bar"></i></div>
@@ -171,12 +170,17 @@
   <div class="inner">
     <input id="files" type="file" accept="image/*" multiple class="hide">
     <input id="shot" type="file" accept="image/*" capture="environment" class="hide">
-    <div style="display:flex;gap:8px">
-      <button class="btn cam" id="cam">📸 מצלמה חד-פעמית<small id="left"></small></button>
-      <button class="btn ghost" id="add" style="flex:0 0 38%">🖼️ מהגלריה</button>
-    </div>
+    <button class="btn cam" id="cam">📸 מצלמים<small id="left"></small></button>
+    <button class="btn ghost" id="add" style="margin-top:8px;font-size:17px;padding:12px">🖼️ תמונות מהגלריה</button>
   </div>
 </div>
+
+<div class="ask hide" id="nameAsk"><form>
+  <b>התמונה בדרך לאלבום 📸<br>איך קוראים לך?</b>
+  <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="השם שלך" aria-label="השם שלך">
+  <button class="btn">ממשיכים</button>
+  <button type="button" class="link" id="noName">בלי שם</button>
+</form></div>
 
 <div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה</div></div>
 
@@ -201,10 +205,22 @@ async function rpc(name, body) {
 let ev = null;
 const params = new URLSearchParams(location.search);
 const code = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-$('name').value = localStorage.getItem('mb-name') || '';
-$('name').addEventListener('change', () => localStorage.setItem('mb-name', $('name').value.trim()));
+// The name is asked once, only after the first photo. Until it is answered the photo is already on its way.
+const NAME = 'mb-name', SKIP = 'mb-noname';
+let naming = null;
+const whoAmI = () => {
+  const n = localStorage.getItem(NAME);
+  if (n || localStorage.getItem(SKIP)) return Promise.resolve(n || '');
+  return naming ||= new Promise(ok => {
+    const end = v => { try { localStorage.setItem(v ? NAME : SKIP, v || '1'); } catch {} show($('nameAsk'), false); $('name').blur(); ok(v); };
+    show($('nameAsk'));
+    $('nameAsk').firstElementChild.onsubmit = e => { e.preventDefault(); const v = $('name').value.trim(); if (v) end(v); else $('name').focus(); };
+    $('noName').onclick = () => end('');
+  });
+};
 
 async function start() {
+  $('name').value = localStorage.getItem(NAME) || '';
   if (!code) { show($('ask')); return; }
   try {
     const [e] = await rpc('join_event', { p_code: code });
@@ -243,6 +259,8 @@ function heartButton(p, h) {
   };
   draw(); return b;
 }
+// a small copy sits next to every photo, so looking at the album stays light
+const smallOf = path => path.replace(/\.jpg$/, '-s.jpg');
 async function load() {
   const [rows, loved] = await Promise.all([rpc('event_photos_list', { p_code: ev.code }), rpc('event_hearts', { p_code: ev.code, p_guest: guest }).catch(() => null)]);
   const hearts = new Map((loved || []).map(h => [h.photo_id, h]));
@@ -251,7 +269,8 @@ async function load() {
   const g = $('grid'); g.innerHTML = '';
   for (const p of rows) {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
-    const img = new Image(); img.loading = 'lazy'; img.src = url; img.alt = p.uploader ? 'צולם על ידי ' + p.uploader : '';
+    const img = new Image(); img.loading = 'lazy'; img.onerror = () => { img.onerror = null; img.src = url; };
+    img.src = `${API}/storage/v1/object/public/event-photos/${smallOf(p.path)}`; img.alt = p.uploader ? 'צולם על ידי ' + p.uploader : '';
     img.onclick = () => { $('lbimg').src = url; $('lb').classList.add('on'); };
     const cell = document.createElement('div'); cell.className = 'cell'; cell.appendChild(img);
     if (loved) cell.appendChild(heartButton(p, hearts.get(p.id)));
@@ -262,19 +281,13 @@ $('refresh').onclick = e => { e.preventDefault(); load(); };
 $('lbx').onclick = () => $('lb').classList.remove('on');
 $('lb').onclick = e => { if (e.target === $('lb')) $('lb').classList.remove('on'); };
 
-$('add').onclick = () => {
-  if (!$('name').value.trim()) { $('name').focus(); $('nameCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  localStorage.setItem('mb-name', $('name').value.trim());
-  $('files').click();
-};
+$('add').onclick = () => $('files').click();
 // Disposable camera: shoot straight from the page, a roll of FILM shots per guest per event, each shot uploads at once.
 const FILM = 24;
 const filmKey = () => 'mb-film-' + (ev ? ev.code : '');
 const shotsLeft = () => Math.max(0, FILM - (+localStorage.getItem(filmKey()) || 0));
 function showLeft() { const n = shotsLeft(); $('left').textContent = n ? `נשארו ${n} מתוך ${FILM} תמונות` : 'הפילם נגמר'; $('cam').disabled = !n; }
 $('cam').onclick = () => {
-  if (!$('name').value.trim()) { $('name').focus(); $('nameCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  localStorage.setItem('mb-name', $('name').value.trim());
   if (!shotsLeft()) return;
   $('shot').click();
 };
@@ -290,10 +303,12 @@ $('files').onchange = async () => {
   const files = [...$('files').files]; $('files').value = '';
   await uploadFiles(files);
 };
-async function uploadFiles(files) {
+// one batch after another, so a photo taken while another is still going up waits its turn
+let line = Promise.resolve();
+const uploadFiles = files => line = line.then(() => sendAll(files)).catch(console.log);
+async function sendAll(files) {
   if (!files.length) return;
   show($('upOk'), false); show($('upErr'), false); show($('upState'));
-  $('add').disabled = true;
   let ok = 0, fail = 0;
   for (let i = 0; i < files.length; i++) {
     $('upText').textContent = `מעלה ${i + 1} מתוך ${files.length}…`;
@@ -301,7 +316,7 @@ async function uploadFiles(files) {
     try { await uploadOne(files[i]); ok++; } catch (e) { console.log(e); fail++; }
   }
   $('bar').style.width = '100%';
-  show($('upState'), false); $('add').disabled = false;
+  show($('upState'), false);
   if (ok) { $('upOk').textContent = ok === 1 ? 'התמונה עלתה, תודה! 💙' : `${ok} תמונות עלו, תודה! 💙`; show($('upOk')); }
   if (fail) { $('upErr').textContent = `${fail} תמונות לא עלו. כדאי לבדוק את האינטרנט ולנסות שוב.`; show($('upErr')); }
   load();
@@ -311,16 +326,22 @@ const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 async function uploadOne(file) {
   const taken = await exifDate(file).catch(() => null);
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const s = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  c.getContext('2d').drawImage(bmp, 0, 0, w, h); bmp.close?.();
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
-  c.width = c.height = 0; // free memory on iPhone
+  const shrink = async (max, q) => {
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)), w = c.width, h = c.height;
+    c.width = c.height = 0; // free memory on iPhone
+    return { blob, w, h };
+  };
+  const { blob, w, h } = await shrink(2048, 0.85), small = await shrink(480, 0.75); bmp.close?.();
   const path = `${ev.id}/${rid()}.jpg`;
-  const r = await fetch(`${API}/storage/v1/object/event-photos/${path}`, { method: 'POST', headers: { ...H, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob });
+  const send = (to, body) => fetch(`${API}/storage/v1/object/event-photos/${to}`, { method: 'POST', headers: { ...H, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body });
+  const who = whoAmI(); // asks now, while the photo goes up
+  await send(smallOf(path), small.blob).catch(() => {}); // the grid falls back to the full photo without it
+  const r = await send(path, blob);
   if (!r.ok) throw new Error('upload ' + r.status);
-  await rpc('add_event_photo', { p_code: ev.code, p_path: path, p_uploader: $('name').value.trim(), p_w: w, p_h: h, p_taken: taken });
+  await rpc('add_event_photo', { p_code: ev.code, p_path: path, p_uploader: await who, p_w: w, p_h: h, p_taken: taken });
 }
 
 /** Reads DateTimeOriginal from a JPEG's EXIF, so the album keeps photos in the order they were taken. */
