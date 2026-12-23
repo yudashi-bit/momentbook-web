@@ -3,7 +3,7 @@
 const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co';
 const KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
 const H = { apikey: KEY };
-const { recipePage, recipeLays, recipeTight, RECIPE_BGS, RECIPE_PAPER } = RecipePage;
+const { recipePage, recipeLays, recipeTight, RECIPE_BGS, RECIPE_PAPER, RECIPE_SIDES, recipeSplits, recipeColour, paintRecipe } = RecipePage;
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el.classList.toggle('hide', !on);
 const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -42,6 +42,7 @@ const pagesOf = (rec, size, edit) => (rec.two ? [0, 1] : [0]).map(k => pageEl(re
 const typed = () => !!(r.ing.trim() || r.steps.trim());
 const empty = () => !r.title.trim() && !typed() && !r.food && !r.hand;
 
+let side = 'both'; // which pages the colour goes to
 function draw() {
   const w = Math.min(document.documentElement.clientWidth, 460) - 24, size = Math.floor(r.two ? w / 2 : w * .66);
   $('book').className = 'book' + (r.two ? ' two' : '');
@@ -53,9 +54,15 @@ function draw() {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `סידור ${i + 1}`); b.setAttribute('aria-pressed', String(i === now));
     b.append(...pagesOf({ ...r, lay: i }, r.two ? 38 : 60, true)); b.onclick = () => set({ lay: i, own: true }); return b;
   }));
+  const split = recipeSplits(r, true), to = split ? side : 'both', colour = recipeColour(r, to);
+  show($('sides'), split && !$('bgs').classList.contains('hide'));
+  $('sides').replaceChildren(...RECIPE_SIDES.map(([s, name]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(side === s));
+    b.onclick = () => { side = s; draw(); }; return b;
+  }));
   $('bgs').replaceChildren(...RECIPE_BGS.map((c, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.style.background = c || RECIPE_PAPER; b.setAttribute('aria-label', `צבע ${i + 1}`); b.setAttribute('aria-pressed', String(r.bg === c));
-    b.onclick = () => set({ bg: c, own: true }); return b;
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = c || RECIPE_PAPER; b.setAttribute('aria-label', `צבע ${i + 1}`); b.setAttribute('aria-pressed', String(colour === c));
+    b.onclick = () => set({ bg: paintRecipe(r, to, c), own: true }); return b;
   }));
 }
 function set(ch) { r = { ...r, ...ch }; keep(); fail(); draw(); }
@@ -175,7 +182,7 @@ $('send').onclick = async () => {
   } finally { b.disabled = false; b.textContent = label; $('s-page').inert = false; }
 };
 function fresh() { r = { ...BLANK, by: store.get('by') || '' }; editing = null; store.set('draft', null); }
-function edit() { $('send').textContent = editing ? 'לשמור את השינוי' : 'להוסיף לאלבום'; show($('leave'), !!editing || mine.length > 0); show($('lays'), false); show($('bgs'), false); for (const k of ['lay', 'bg']) $('t-' + k).setAttribute('aria-expanded', 'false'); fail(); go('page'); draw(); }
+function edit() { $('send').textContent = editing ? 'לשמור את השינוי' : 'להוסיף לאלבום'; show($('leave'), !!editing || mine.length > 0); show($('lays'), false); show($('bgs'), false); show($('sides'), false); side = 'both'; for (const k of ['lay', 'bg']) $('t-' + k).setAttribute('aria-expanded', 'false'); fail(); go('page'); draw(); }
 $('leave').onclick = () => { fresh(); done(); };
 $('again').onclick = () => { fresh(); edit(); };
 function done() {

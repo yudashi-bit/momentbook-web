@@ -27,6 +27,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .tools svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linejoin:round;stroke-linecap:round}
 .tools [aria-expanded=true]{color:var(--acc)}
 .panel{display:flex;justify-content:center;gap:12px;padding:16px 0 4px}
+#sides{gap:0;width:max-content;margin:14px auto 0;padding:3px;border:1px solid var(--line);border-radius:20px}
+#sides button{padding:6px 14px;border-radius:17px;font-size:16px}
+#sides [aria-checked=true]{background:var(--ink);color:#fffaf0}
 #bgs button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
 #bgs [aria-pressed=true]{box-shadow:0 0 0 3px #fbf7f0,0 0 0 5px var(--acc)}
 #lays button{display:flex;border:2px solid transparent;padding:2px;box-shadow:0 1px 5px rgba(59,38,15,.2)}

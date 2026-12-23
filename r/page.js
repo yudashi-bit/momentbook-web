@@ -24,14 +24,30 @@ var RecipePage = (() => {
   __export(recipe_page_exports, {
     RECIPE_BGS: () => RECIPE_BGS,
     RECIPE_PAPER: () => RECIPE_PAPER,
+    RECIPE_SIDES: () => RECIPE_SIDES,
     layOf: () => layOf,
+    paintRecipe: () => paintRecipe,
+    recipeBg: () => recipeBg,
+    recipeColour: () => recipeColour,
     recipeLays: () => recipeLays,
     recipePage: () => recipePage,
     recipePageCount: () => recipePageCount,
+    recipeSplits: () => recipeSplits,
     recipeTight: () => recipeTight
   });
   var RECIPE_BGS = ["", "#f2dccb", "#dfe3d3", "#d9e2ea", "#ecd9dc", "#e7c98f", "#7d3a22"];
   var RECIPE_PAPER = "#f8f2e7";
+  function recipeBg(r, k) {
+    const p = r.bg.split("|"), a = p[0], b = p.length > 1 ? p[1] : a;
+    return r.two ? k ? b : a : a || b;
+  }
+  var RECIPE_SIDES = [[0, "דף ימין"], ["both", "שני הדפים"], [1, "דף שמאל"]];
+  function paintRecipe(r, side, c) {
+    if (!r.two || side === "both") return c;
+    const a = side === 0 ? c : recipeBg(r, 0), b = side === 1 ? c : recipeBg(r, 1);
+    return a === b ? a : `${a}|${b}`;
+  }
+  var recipeColour = (r, side) => side !== "both" && r.two ? recipeBg(r, side) : !r.two || recipeBg(r, 0) === recipeBg(r, 1) ? recipeBg(r, 0) : void 0;
   var MIN = 1.35;
   var esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var linesOf = (t) => t.replace(/\r/g, "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -93,9 +109,10 @@ var RecipePage = (() => {
     const l = recipeLays(r, edit);
     return l[(r.lay % l.length + l.length) % l.length];
   };
+  var recipeSplits = (r, edit = false) => r.two && !(r.food && !(r.hand && typed(r)) && ["full", "turn"].includes(layOf(r, edit)));
   var recipePageCount = (r) => r.two ? 2 : 1;
   function recipePage(r, k, c) {
-    const u = (n) => `${(n * c.S / 100).toFixed(2)}px`, bg = r.bg || RECIPE_PAPER, dk = dark(bg);
+    const u = (n) => `${(n * c.S / 100).toFixed(2)}px`, bg = recipeBg(r, k) || RECIPE_PAPER, dk = dark(bg);
     const ink = dk ? "#fbf3e6" : "#2a1a12", soft = dk ? "#e8d3bd" : "#6d5a47", acc = dk ? "#f3c9a2" : "#a9512f";
     const lay = layOf(r, c.edit), ty = typed(r);
     let tight = false;
