@@ -74,6 +74,8 @@
   #mine .heart svg { width:30px; height:30px; }
   #mine .cell:has(.heart[aria-pressed=true]) img { box-shadow:0 0 0 3px var(--red); }
   #mine .grid { gap:8px; }
+  /* once something is chosen, what stays out steps back */
+  #mine .grid:has(.heart[aria-pressed=true]) .cell:has(.heart[aria-pressed=false]) img { opacity:.45; }
 </style>
 </head>
 <body>
