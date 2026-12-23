@@ -40,14 +40,14 @@ async function start() {
     $('badT').textContent = 'אין חיבור כרגע'; $('badP').textContent = 'כדאי לבדוק את האינטרנט ולנסות שוב.'; show($('retry'));
     return go('bad');
   }
-  if (!e || e.mode !== 'greetings') { $('badT').textContent = 'לא מצאנו את הספר'; $('badP').textContent = 'כדאי לפתוח שוב את הקישור שקיבלתם, או לסרוק שוב את הקוד.'; show($('retry'), false); return go('bad'); }
+  if (!e || e.mode !== 'greetings') { $('badT').textContent = 'לא מצאנו את האלבום'; $('badP').textContent = 'כדאי לפתוח שוב את הקישור שקיבלתם, או לסרוק שוב את הקוד.'; show($('retry'), false); return go('bad'); }
   ev = e;
   document.title = `${e.title} · כותבים ברכה`;
   document.querySelectorAll('.title').forEach(x => { x.textContent = e.title; });
   show($('surprise'), e.surprise);
   const last = e.deadline && new Date(e.deadline + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
   $('until').textContent = last ? `אפשר לכתוב עד ${last}` : '';
-  $('fixNote').textContent = last ? `אפשר לתקן אותה מהטלפון הזה עד ${last}.` : 'אפשר לתקן אותה מהטלפון הזה כל עוד הספר פתוח.';
+  $('fixNote').textContent = last ? `אפשר לתקן אותה מהטלפון הזה עד ${last}.` : 'אפשר לתקן אותה מהטלפון הזה כל עוד האלבום פתוח.';
   if (e.closed) return go('closed');
   mine = store.get('mine');
   const draft = store.get('draft');
