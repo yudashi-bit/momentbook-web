@@ -213,7 +213,7 @@ async function start() {
   try {
     const [e] = await rpc('join_event', { p_code: code });
     if (!e) { show($('bad')); return; }
-    if (e.mode === 'greetings') { location.replace('b/?c=' + code); return; } // a greetings book has its own page
+    if (e.mode === 'greetings' || e.mode === 'recipes') { location.replace((e.mode === 'recipes' ? 'r' : 'b') + '/?c=' + code); return; } // greetings and recipe albums have their own pages
     ev = e;
     $('title').textContent = e.title;
     document.title = e.title + ' · MomentBook';
