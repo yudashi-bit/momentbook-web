@@ -43,6 +43,10 @@
   .ok { color:#1d7a46; font-weight:700; text-align:center; margin-top:10px; }
   .err { color:var(--red); text-align:center; margin-top:10px; }
   .empty { text-align:center; color:var(--muted); padding:28px 10px; }
+  .cell { position:relative; }
+  .heart { position:absolute; left:0; bottom:0; min-width:44px; height:44px; padding:0 8px; display:flex; align-items:center; gap:4px; background:none; border:0; color:#fff; font:700 15px/1 inherit; font-family:inherit; cursor:pointer; filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+  .heart svg { width:24px; height:24px; fill:rgba(0,0,0,.18); stroke:#fff; stroke-width:1.8; stroke-linejoin:round; }
+  .heart[aria-pressed=true] svg { fill:#b3122e; }
   .lb { position:fixed; inset:0; background:rgba(10,12,20,.94); display:none; align-items:center; justify-content:center; z-index:9; }
   .lb.on { display:flex; }
   .lb img { max-width:100%; max-height:84vh; }
@@ -94,7 +98,7 @@
 
   <section id="ev" class="hide">
     <h1 id="title"></h1>
-    <p class="sub">מעלים תמונות מהאירוע, וכולם רואים את כל התמונות במקום אחד.</p>
+    <p class="sub">מצלמים באירוע ומעלים לכאן. נותנים לב לתמונות שאהבתם, והן ייכנסו קודם לאלבום.</p>
 
     <div class="card" id="nameCard">
       <label for="name">איך קוראים לך?</label>
@@ -222,8 +226,26 @@ $('go').onclick = () => {
 };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 
+// hearts: one per guest per photo; the guest is a random id kept in this browser
+let guest = localStorage.getItem('mb-guest');
+if (!guest) { guest = ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); try { localStorage.setItem('mb-guest', guest); } catch {} }
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span></span>';
+function heartButton(p, h) {
+  let n = h?.hearts || 0, mine = !!h?.mine, busy = false;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'heart'; b.innerHTML = HEART;
+  const draw = () => { b.setAttribute('aria-pressed', mine); b.setAttribute('aria-label', 'לב' + (n ? `, ${n}` : '')); b.lastChild.textContent = n || ''; };
+  b.disabled = ev.closed;
+  b.onclick = async () => {
+    if (busy) return; busy = true;
+    const was = [n, mine]; mine = !mine; n = Math.max(0, n + (mine ? 1 : -1)); draw();
+    try { n = await rpc('heart_photo', { p_code: ev.code, p_photo: p.id, p_guest: guest, p_on: mine }); } catch { [n, mine] = was; }
+    busy = false; draw();
+  };
+  draw(); return b;
+}
 async function load() {
-  const rows = await rpc('event_photos_list', { p_code: ev.code });
+  const [rows, loved] = await Promise.all([rpc('event_photos_list', { p_code: ev.code }), rpc('event_hearts', { p_code: ev.code, p_guest: guest }).catch(() => null)]);
+  const hearts = new Map((loved || []).map(h => [h.photo_id, h]));
   $('count').textContent = rows.length ? `${rows.length} תמונות` : '';
   show($('empty'), !rows.length);
   const g = $('grid'); g.innerHTML = '';
@@ -231,7 +253,9 @@ async function load() {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
     const img = new Image(); img.loading = 'lazy'; img.src = url; img.alt = p.uploader ? 'צולם על ידי ' + p.uploader : '';
     img.onclick = () => { $('lbimg').src = url; $('lb').classList.add('on'); };
-    g.appendChild(img);
+    const cell = document.createElement('div'); cell.className = 'cell'; cell.appendChild(img);
+    if (loved) cell.appendChild(heartButton(p, hearts.get(p.id)));
+    g.appendChild(cell);
   }
 }
 $('refresh').onclick = e => { e.preventDefault(); load(); };
