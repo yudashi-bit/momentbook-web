@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מוסיפים מתכון · MomentBook</title>
+<meta name="description" content="כותבים מתכון, או מצלמים אותו, ומכל המתכונים יוצא אלבום.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="אלבום המתכונים המשפחתי">
+<meta property="og:description" content="כותבים מתכון, או מצלמים אותו, ומכל המתכונים יוצא אלבום.">
+<meta property="og:image" content="https://yudashi-bit.github.io/momentbook-web/r/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500&family=Bellefair&family=Gveret+Levin&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="s-load" class="mid"><p>טוען…</p></section>
+
+  <section id="s-bad" class="hide mid">
+    <h1 id="badT">לא מצאנו את האלבום</h1>
+    <p id="badP">כדאי לפתוח שוב את הקישור שקיבלתם.</p>
+    <button class="btn alt hide" id="retry">לנסות שוב</button>
+  </section>
+
+  <section id="s-closed" class="hide mid">
+    <h1 class="album"></h1>
+    <p>האלבום נסגר, ואי אפשר להוסיף עוד מתכונים. תודה לכל מי שהוסיף!</p>
+  </section>
+
+  <section id="s-page" class="hide">
+    <p class="album small"></p>
+    <h1>העמוד שלך</h1>
+    <p class="sub" id="hint"></p>
+    <div class="stage"><div class="book" id="book"></div></div>
+    <div class="pages" role="radiogroup" aria-label="כמה עמודים">
+      <button type="button" role="radio" id="one">עמוד אחד</button>
+      <button type="button" role="radio" id="two">שני עמודים</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="t-text"><svg viewBox="0 0 24 24"><path d="M5 7V4.500h14V7M12 4.500v15M9 19.500h6"/></svg>טקסט</button>
+      <button type="button" id="t-photo"><svg viewBox="0 0 24 24"><path d="M3.500 5h17v14h-17zM4 17l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.500"/></svg>תמונה</button>
+      <button type="button" id="t-lay" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3.500 4h7v16h-7zM13.500 4h7v6.500h-7zM13.500 13.500h7V20h-7z"/></svg>סידור אחר</button>
+      <button type="button" id="t-bg" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3.500c3.500 4.200 5.500 7.200 5.500 10a5.500 5.500 0 0 1-11 0c0-2.800 2-5.800 5.500-10z"/></svg>צבע</button>
+    </div>
+    <div class="panel hide" id="lays"></div>
+    <div class="panel hide" id="bgs"></div>
+    <div class="end">
+      <p class="err hide" id="err" role="alert"></p>
+      <p class="sub until"></p>
+      <button class="btn" id="send">להוסיף לאלבום</button>
+      <button class="link hide" id="leave">לחזור בלי לשמור</button>
+    </div>
+  </section>
+
+  <section id="s-done" class="hide">
+    <p class="album small"></p>
+    <h1>המתכון באלבום, תודה!</h1>
+    <p class="sub until"></p>
+    <div id="mine"></div>
+    <button class="btn" id="again">להוסיף עוד מתכון</button>
+  </section>
+</main>
+
+<dialog id="d-text" aria-label="המילים של המתכון">
+  <form method="dialog">
+    <label>שם המנה, או כותרת<input id="f-title" maxlength="60" placeholder="למשל: עוגת התפוחים" autocomplete="off"></label>
+    <label>ממי זה?<input id="f-by" maxlength="60" placeholder="למשל: דודה מיכל" autocomplete="off"></label>
+    <div id="f-recipe">
+      <label>מצרכים <small>כל אחד בשורה</small><textarea id="f-ing" maxlength="900" rows="5" placeholder="2 כוסות קמח&#10;ביצה"></textarea></label>
+      <label>איך מכינים?<textarea id="f-steps" maxlength="2000" rows="6"></textarea></label>
+    </div>
+    <label>משפט קטן <small>לא חובה</small><input id="f-say" maxlength="120" placeholder="למשל: תמיד רבים על הפינה השרופה" autocomplete="off"></label>
+    <button class="btn">לראות בעמוד</button>
+  </form>
+</dialog>
+
+<dialog id="d-how" aria-label="איך מוסיפים את המתכון">
+  <button class="row" id="h-type">לכתוב את המתכון</button>
+  <button class="row" id="h-hand">לצלם דף בכתב יד<small>הדף ייכנס לאלבום בדיוק כמו שהוא</small></button>
+</dialog>
+
+<dialog id="d-photo" aria-label="תמונה">
+  <div id="p-food"><h2>תמונה <small>של האוכל, של המשפחה, מה שרוצים</small></h2>
+    <button class="row" data-pick="food">מהגלריה</button><button class="row" data-shot="food">לצלם עכשיו</button><button class="row soft hide" data-drop="food">להוריד את התמונה</button></div>
+  <div id="p-hand"><h2>דף המתכון בכתב יד</h2>
+    <button class="row" data-pick="hand">מהגלריה</button><button class="row" data-shot="hand">לצלם עכשיו</button><button class="row soft hide" data-drop="hand">להוריד את הדף</button></div>
+</dialog>
+
+<dialog id="d-ask" aria-label="שאלה">
+  <h2 id="askT"></h2><p id="askP"></p>
+  <button class="btn" id="askYes"></button><button class="btn alt" id="askNo"></button>
+</dialog>
+
+<input id="file" type="file" accept="image/*" class="hide">
+<input id="shot" type="file" accept="image/*" capture="environment" class="hide">
+<script src="page.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

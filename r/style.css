@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+:root{--ink:#2a1a12;--soft:#6d5a47;--acc:#a9512f;--line:#dccdb8}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fbf7f0;color:var(--ink);font:400 17px/1.5 Heebo,sans-serif}
+main{max-width:460px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+h1{font:400 34px/1.15 Bellefair,serif;margin:0;text-align:center}
+h2{font:500 17px/1.4 Heebo;margin:0 0 6px}
+p{margin:0}
+.hide{display:none!important}
+.mid{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
+.small{text-align:center;color:var(--acc);font-size:15px}
+.sub{text-align:center;color:var(--soft);font-size:16px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#s-page:not(.hide){display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+.stage{display:flex;justify-content:center;margin:14px 0 18px}
+.book{position:relative;display:flex;box-shadow:0 8px 22px rgba(59,38,15,.22);direction:rtl}
+.pg{position:relative;overflow:hidden;flex:none}
+.pg>.in{position:absolute;right:0;top:0;transform-origin:100% 0;direction:rtl}
+.two .pg:first-child::after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:rgba(0,0,0,.13)}
+[data-part]{cursor:pointer}
+.pages{display:flex;justify-content:center;gap:30px;margin-bottom:20px}
+.pages button{padding:8px 4px;color:var(--soft);border-bottom:2px solid transparent;font-size:18px}
+.pages [aria-checked=true]{color:var(--acc);border-color:var(--acc);font-weight:500}
+.tools{display:grid;grid-template-columns:repeat(4,1fr)}
+.tools button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:16px}
+.tools svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linejoin:round;stroke-linecap:round}
+.tools [aria-expanded=true]{color:var(--acc)}
+.panel{display:flex;justify-content:center;gap:12px;padding:16px 0 4px}
+#bgs button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
+#bgs [aria-pressed=true]{box-shadow:0 0 0 3px #fbf7f0,0 0 0 5px var(--acc)}
+#lays button{display:flex;border:2px solid transparent;padding:2px;box-shadow:0 1px 5px rgba(59,38,15,.2)}
+#lays [aria-pressed=true]{border-color:var(--acc)}
+.end{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;background:var(--ink);color:#fffaf0;border-radius:30px;padding:14px;font-size:19px;font-weight:500;text-align:center}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.btn:disabled{opacity:.6}
+.link{color:var(--soft);text-decoration:underline;padding:8px;align-self:center}
+.err{color:#9a2b1b;text-align:center}
+dialog{border:0;margin:auto auto 0;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;background:#fffdf9;color:var(--ink);padding:22px 20px max(22px,env(safe-area-inset-bottom))}
+dialog::backdrop{background:rgba(42,26,18,.45)}
+dialog label{display:block;font-weight:500;margin-bottom:14px}
+h2 small,dialog small{font-weight:400;color:var(--soft);font-size:14px}
+input:not([type=file]),textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;font:400 17px/1.45 Heebo;color:var(--ink);resize:vertical}
+::placeholder{color:#a99a88}
+.row{display:block;width:100%;text-align:right;padding:15px 4px;border-bottom:1px solid #efe5d7;font-size:18px}
+.row small{display:block}
+.row.soft{color:var(--soft)}
+#p-food:not(.hide)+#p-hand:not(.hide){margin-top:24px}
+#askP{color:var(--soft);margin-bottom:16px}
+#mine{margin:16px 0 22px;display:flex;flex-direction:column;gap:22px}
+.card{display:flex;flex-direction:column;align-items:center;gap:8px}
