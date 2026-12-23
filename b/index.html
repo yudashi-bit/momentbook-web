@@ -6,68 +6,83 @@
 <title>כותבים ברכה · MomentBook</title>
 <meta name="description" content="כותבים ברכה, מוסיפים תמונה, ומכל הברכות יוצא אלבום.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf7f0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&family=Gveret+Levin&family=Playpen+Sans+Hebrew&family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Bellefair&family=Gveret+Levin&family=Playpen+Sans+Hebrew&family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@400;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wrap">
-  <section id="s-load" class="center"><p class="soft">טוען…</p></section>
+<main>
+  <section id="s-load" class="mid"><p>טוען…</p></section>
 
-  <section id="s-bad" class="hide center">
+  <section id="s-bad" class="hide mid">
     <h1 id="badT">לא מצאנו את האלבום</h1>
-    <p id="badP">כדאי לפתוח שוב את הקישור שקיבלתם, או לסרוק שוב את הקוד.</p>
+    <p id="badP">כדאי לפתוח שוב את הקישור שקיבלתם.</p>
     <button class="btn alt hide" id="retry">לנסות שוב</button>
   </section>
 
-  <section id="s-open" class="hide center">
-    <h1 class="title"></h1>
-    <p>כותבים ברכה, ואם רוצים מוסיפים תמונה.<br>מכל הברכות יוצא אלבום.</p>
-    <div class="box hide" id="surprise"><b>זו הפתעה!</b> לא מספרים על זה.</div>
-    <p class="soft" id="until" style="margin-top:14px"></p>
-    <button class="btn" id="begin">לכתוב ברכה</button>
+  <section id="s-open" class="hide mid">
+    <div class="brand">Moment<i>Book</i></div>
+    <div class="cover" id="cover"><img src="opening.jpg" alt=""><h1 class="title"></h1><span aria-hidden="true">באהבה גדולה,<br>מכולנו</span></div>
+    <p>כל אחד מקבל דפים משלו באלבום, כותב ומעצב.<br>מכל הדפים יוצא אלבום במתנה.</p>
+    <p class="box hide" id="surprise"><b>זו הפתעה!</b> לא מספרים על זה.</p>
+    <p class="sub until"></p>
+    <button class="btn" id="begin">כותבים ברכה</button>
   </section>
 
-  <section id="s-closed" class="hide center">
+  <section id="s-closed" class="hide mid">
     <h1 class="title"></h1>
     <p>כתיבת הברכות הסתיימה. תודה לכל מי שכתב!</p>
   </section>
 
-  <section id="s-write" class="hide">
-    <h1>הברכה שלך</h1>
-    <label for="name">ממי הברכה?</label>
-    <input id="name" type="text" maxlength="60" autocomplete="name" placeholder="למשל: מיכל ומאיה">
-    <label for="body">מה כותבים?</label>
-    <textarea id="body" maxlength="1500"></textarea>
-    <div class="row"><button class="link" id="idea" type="button">אין רעיון? עזרה בהתחלה</button><span class="soft" id="left"></span></div>
-    <label id="fl">באיזה כתב?</label>
-    <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="fl"></div>
-    <label>תמונה <small>(לא חובה)</small></label>
-    <input id="file" type="file" accept="image/*" class="hide">
-    <button class="btn alt" id="pick" type="button" style="margin-top:0">להוסיף תמונה</button>
-    <div class="pic hide" id="pic"><img id="thumb" alt="התמונה שבחרת"><div><button class="link" id="swap" type="button">להחליף</button><br><button class="link" id="drop" type="button">להוריד</button></div></div>
-    <div class="err hide" id="err1" role="alert"></div>
-    <button class="btn" id="see">לראות איך זה יוצא</button>
+  <section id="s-page" class="hide">
+    <p class="title small"></p>
+    <h1>הדפים שלך</h1>
+    <label class="who">ממי הברכה? <input id="f-name" maxlength="60" placeholder="למשל: מיכל ומאיה" autocomplete="name" enterkeyhint="done"></label>
+    <div class="stage" id="stage"></div>
+    <p class="sub" id="hint"></p>
+    <div class="write hide" id="write">
+      <p class="left" id="left"></p>
+      <div class="fonts" id="fonts" role="radiogroup" aria-label="באיזה כתב?"></div>
+      <button type="button" class="link" id="next">סיימתי</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="t-text"><svg viewBox="0 0 24 24"><path d="M5 7V4.500h14V7M12 4.500v15M9 19.500h6"/></svg><span id="l-text">טקסט</span></button>
+      <button type="button" id="t-photo"><svg viewBox="0 0 24 24"><path d="M3.500 5h17v14h-17zM4 17l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.500"/></svg><span id="l-photo">תמונה</span></button>
+      <button type="button" id="t-lay" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3.500 4h7v16h-7zM13.500 4h7v6.500h-7zM13.500 13.500h7V20h-7z"/></svg>סידור אחר</button>
+      <button type="button" id="t-bg" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3.500c3.500 4.200 5.500 7.200 5.500 10a5.500 5.500 0 0 1-11 0c0-2.800 2-5.800 5.500-10z"/></svg>צבע</button>
+    </div>
+    <div class="panel hide" id="lays"></div>
+    <div class="panel hide" id="bgs">
+      <div id="which" role="radiogroup" aria-label="איזה דף לצבוע?"><button type="button" role="radio" data-v="right">דף ימין</button><button type="button" role="radio" data-v="both">שני הדפים</button><button type="button" role="radio" data-v="left">דף שמאל</button></div>
+      <div></div>
+    </div>
+    <div class="end">
+      <p class="err hide" id="err" role="alert"></p>
+      <p class="sub until"></p>
+      <button class="btn" id="send">להוסיף לאלבום</button>
+      <button class="link hide" id="leave">לחזור בלי לשמור</button>
+    </div>
   </section>
 
-  <section id="s-see" class="hide">
-    <h1>ככה הברכה נראית</h1>
-    <div class="card"><img id="cImg" alt=""><div class="txt" id="cTxt"></div><div class="by" id="cBy"></div></div>
-    <p class="soft center">רק מי שמארגן את האלבום רואה את הברכות. העיצוב באלבום יכול להיות קצת שונה.</p>
-    <div class="err hide" id="err2" role="alert"></div>
-    <button class="btn" id="send">לשלוח את הברכה</button>
-    <button class="btn alt" id="back">לתקן משהו</button>
-  </section>
-
-  <section id="s-done" class="hide center">
-    <h1>הברכה נשלחה, תודה!</h1>
-    <p>היא תיכנס לאלבום.</p>
-    <p class="soft" id="fixNote"></p>
-    <button class="btn alt" id="fix">לתקן את הברכה</button>
+  <section id="s-done" class="hide">
+    <p class="title small"></p>
+    <h1>הברכה באלבום, תודה!</h1>
+    <p class="sub until"></p>
+    <div id="mine"></div>
     <button class="btn alt" id="again">לכתוב ברכה ממישהו אחר</button>
   </section>
-  <footer>MomentBook · אלבום לכל אירוע</footer>
 </main>
+
+<dialog id="d-photo" aria-labelledby="dp">
+  <h2 id="dp">תמונה <small>לא חובה</small></h2>
+  <button class="row" id="p-pick">מהגלריה <small>אפשר לבחור כמה</small></button>
+  <button class="row" id="p-shot">לצלם עכשיו</button>
+  </dialog>
+
+<input id="file" type="file" accept="image/*" multiple class="hide" aria-label="תמונה מהגלריה">
+<input id="shot" type="file" accept="image/*" capture="environment" class="hide" aria-label="לצלם תמונה">
+<script src="page.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

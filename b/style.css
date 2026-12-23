@@ -1,37 +1,98 @@
-/* All of the look of the greetings page lives here, so a new design only touches this file. */
-:root { --main:#1666c5; --ink:#2b2440; --soft:#6b6880; --bg:#fff; --tint:#eaf4fd; --line:#d9e2ee; --err:#c62834; --head:Heebo,system-ui,sans-serif; }
-* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:var(--bg); }
-.wrap { max-width:560px; margin:0 auto; padding:28px 18px calc(36px + env(safe-area-inset-bottom)); }
-.hide { display:none !important; }
-h1 { font:800 30px/1.15 var(--head); margin:0 0 10px; overflow-wrap:anywhere; }
-p { margin:0 0 14px; font-size:17px; line-height:1.5; }
-.soft { color:var(--soft); font-size:15px; }
-.center { text-align:center; }
-label { display:block; font-weight:700; margin:20px 0 7px; }
-label small { font-weight:400; color:var(--soft); }
-input[type=text], textarea { width:100%; font:inherit; font-size:18px; color:inherit; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; }
-textarea { min-height:170px; line-height:1.45; resize:vertical; }
-input:focus-visible, textarea:focus-visible, button:focus-visible { outline:3px solid var(--main); outline-offset:2px; }
-.btn { display:block; width:100%; font:inherit; font-size:19px; font-weight:700; color:#fff; background:var(--main); border:1.5px solid var(--main); border-radius:14px; padding:14px; margin-top:16px; cursor:pointer; }
-.btn.alt { background:transparent; color:var(--main); }
-.btn:disabled { opacity:.55; }
-.link { font:inherit; font-size:16px; color:var(--main); background:none; border:0; padding:8px 0; text-decoration:underline; cursor:pointer; }
-.row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.fonts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-.fonts button { font-size:22px; line-height:1.2; height:54px; padding:0 4px; color:inherit; background:#fff; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; white-space:nowrap; }
-.fonts button[aria-checked=true] { border-color:var(--main); box-shadow:0 0 0 1.5px var(--main) inset; }
-.f-hand { font-family:'Gveret Levin',cursive !important; }
-.f-soft { font-family:'Playpen Sans Hebrew',cursive !important; }
-.f-thin { font-family:'Amatic SC',cursive !important; font-weight:700 !important; }
-.f-print { font-family:'Frank Ruhl Libre',serif !important; }
-.pic { display:flex; gap:14px; align-items:center; }
-.pic img { width:110px; height:110px; object-fit:cover; border-radius:12px; }
-.card { border:1.5px solid var(--line); border-radius:14px; overflow:hidden; margin:18px 0; background:#fff; }
-.card img { display:block; width:100%; max-height:380px; object-fit:cover; }
-.card .txt { padding:20px; font-size:25px; line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; }
-.card .txt.f-print { font-size:20px; } .card .txt.f-soft { font-size:20px; } .card .txt.f-thin { font-size:30px; }
-.card .by { padding:0 20px 20px; font-weight:700; }
-.err { color:var(--err); margin-top:12px; text-align:center; }
-.box { background:var(--tint); border-radius:14px; padding:14px 16px; }
-footer { text-align:center; color:var(--soft); font-size:14px; margin-top:34px; }
+/* The look of the greetings page: the same cream paper as the invitation and the recipe page. The album page itself is drawn by page.js. */
+*{box-sizing:border-box}
+:root{--ink:#2a1a12;--soft:#6d5a47;--acc:#a9512f;--line:#dccdb8}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fbf7f0;color:var(--ink);font:400 17px/1.5 Heebo,sans-serif}
+main{max-width:460px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+h1{font:400 34px/1.15 Bellefair,serif;margin:0;text-align:center}
+h2{font:500 17px/1.4 Heebo;margin:0 0 6px}
+p{margin:0}
+.hide{display:none!important}
+.mid{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
+.small{text-align:center;color:var(--acc);font-size:15px}
+.sub{text-align:center;color:var(--soft);font-size:16px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#s-page:not(.hide){display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+.stage{display:flex;justify-content:center;margin:14px 0 18px}
+.book{position:relative;display:flex;box-shadow:0 8px 22px rgba(59,38,15,.22);direction:rtl}
+.pg{position:relative;overflow:hidden;flex:none}
+.pg>.in{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
+.tools{display:grid;grid-template-columns:repeat(4,1fr)}
+.tools button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:16px}
+.tools svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linejoin:round;stroke-linecap:round}
+.tools [aria-expanded=true]{color:var(--acc)}
+.panel{display:flex;justify-content:center;gap:12px;padding:16px 0 4px}
+#bgs{flex-direction:column;align-items:center;gap:14px}
+#bgs>div{display:flex;justify-content:center;gap:12px}
+#bgs #which{gap:0;border:1px solid var(--line);border-radius:20px;padding:3px}
+#which button{padding:6px 14px;border-radius:17px;font-size:16px}
+#which [aria-checked=true]{background:var(--ink);color:#fffaf0}
+#bgs>div:last-child button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
+#bgs>div:last-child [aria-pressed=true]{box-shadow:0 0 0 3px #fbf7f0,0 0 0 5px var(--acc)}
+#lays button{display:flex;border:2px solid transparent;padding:2px;box-shadow:0 1px 5px rgba(59,38,15,.2)}
+#lays [aria-pressed=true]{border-color:var(--acc)}
+.end{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;background:var(--ink);color:#fffaf0;border-radius:30px;padding:14px;font-size:19px;font-weight:500;text-align:center}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.btn:disabled{opacity:.6}
+.link{color:var(--soft);text-decoration:underline;padding:8px;align-self:center}
+.err{color:#9a2b1b;text-align:center}
+dialog{border:0;margin:auto auto 0;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;background:#fffdf9;color:var(--ink);padding:22px 20px max(22px,env(safe-area-inset-bottom))}
+dialog::backdrop{background:rgba(42,26,18,.45)}
+h2 small,dialog small{font-weight:400;color:var(--soft);font-size:14px}
+.row{display:block;width:100%;text-align:right;padding:15px 4px;border-bottom:1px solid #efe5d7;font-size:18px}
+.row small{display:block}
+.row.soft{color:var(--soft)}
+#mine{margin:16px 0 22px;display:flex;flex-direction:column;gap:22px}
+.card{display:flex;flex-direction:column;align-items:center;gap:8px}
+.brand{font:900 22px/1.3 'Frank Ruhl Libre',serif;direction:ltr}
+.brand i{font-style:normal;color:#b3122e}
+h1{overflow-wrap:anywhere}
+.box{background:#f3ebdf;border-radius:14px;padding:12px 18px}
+.stage{gap:14px;flex-wrap:wrap}
+.left{color:var(--soft);font-size:14px;min-height:6px}
+.fonts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.fonts button{height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;white-space:nowrap}
+.fonts [aria-checked=true]{border:2px solid var(--acc)}
+.f-hand{font-family:'Gveret Levin',cursive!important;font-size:17px!important}
+.f-soft{font-family:'Playpen Sans Hebrew',cursive!important;font-size:16px!important}
+.f-print{font-family:'Frank Ruhl Libre',serif!important;font-size:18px!important}
+.f-thin{font-family:'Amatic SC',cursive!important;font-weight:700!important;font-size:23px!important}
+/* the open album: two flat pages with a thin fold, on its cover */
+.book{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;direction:ltr;box-shadow:0 0 0 3px #fffdf9,0 0 0 4px #d9cbb6,0 10px 24px rgba(59,38,15,.28)}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,rgba(59,38,15,.10) 49.8%,rgba(59,38,15,.28) 49.8%,rgba(59,38,15,.28) 50.2%,rgba(59,38,15,.10) 50.2%,transparent 54%)}
+.one .pg::after{display:none}
+#stage{direction:ltr;margin:16px 0 14px;transition:height .25s}
+#stage .book{flex:none;transform-origin:0 0;transition:transform .25s;align-self:flex-start}
+.tap{position:absolute;inset:0;cursor:pointer}
+.add{position:absolute;left:5%;top:10%;width:40%;height:80%;border:1.5px dashed #c9b59b;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft);font-size:17px}
+.add svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.sel{position:absolute;border:1.5px dashed var(--acc);border-radius:4px;pointer-events:none}
+.grip,.del{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.grip svg,.del svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#fffdf9;box-shadow:0 1px 5px rgba(42,26,18,.35);fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg textarea,.pg input{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;resize:none;outline:0;overflow:hidden;appearance:none;-webkit-appearance:none;user-select:text;-webkit-user-select:text;caret-color:var(--acc)}
+.pg ::placeholder{color:currentColor;opacity:.42}
+.write{display:flex;flex-direction:column}
+.left:empty{display:none}
+.left{text-align:center;margin-bottom:6px}
+body.writing .who,body.writing .title.small,body.writing .tools,body.writing .panel,body.writing .end,body.writing #hint,body.writing #s-page h1,body.writing .add,body.writing .tap{display:none!important}
+body.writing{overflow-x:clip}
+body.writing #stage{margin:4px 0 14px}
+.write .link{padding:4px 12px;font-size:17px}
+#s-page{overflow-x:clip;margin:0 -16px;padding:0 16px}
+/* the opening: a real open album, with the event's name written in it */
+.cover{--up:0%;position:relative;align-self:stretch;margin:0 -16px -8px;container-type:inline-size}
+.cover img{display:block;width:100%;-webkit-mask:linear-gradient(transparent var(--up),#000 calc(var(--up) + 9%),#000 90%,transparent);mask:linear-gradient(transparent var(--up),#000 calc(var(--up) + 9%),#000 90%,transparent)}
+.cover h1,.cover span{position:absolute;margin:0;transform:translate(-50%,-50%) rotate(-7deg);text-align:center;color:#3a2618}
+.cover h1{text-wrap:balance;left:28.5%;top:66%;width:41cqw;font-size:calc(12.5cqw*var(--z,1));line-height:1.08}
+.cover span{left:72%;top:54%;font:6.6cqw/1.45 'Gveret Levin',cursive;white-space:nowrap}
+#s-open p{text-wrap:balance}
+@media(max-height:760px){.cover{--up:15%;margin-top:-15vw}} /* less of the flowers, so the button stays in sight */
+@media(prefers-reduced-motion:reduce){#stage,#stage .book{transition:none}}
+.del{width:38px;height:38px;margin:-19px;cursor:pointer}
+.del svg{width:26px;height:26px}
+/* who it is from: beside the album and not on it, so nothing they did not write stands on their pages */
+.who{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:17px;font-weight:500;white-space:nowrap}
+.who input{flex:1;min-width:0;border:0;border-bottom:1px solid #c9b59b;border-radius:0;background:none;padding:7px 2px;font:400 17px/1.4 Heebo,sans-serif;color:var(--ink)}
+.who input:focus{outline:0;border-bottom:2px solid var(--acc);padding-bottom:6px}
