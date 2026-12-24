@@ -99,7 +99,7 @@
 
   <section id="ev" class="hide">
     <h1 id="title"></h1>
-    <p class="sub">מצלמים כמה שרוצים, ומסמנים בלב מה ייכנס לאלבום.</p>
+    <p class="sub" id="how">מצלמים כמה שרוצים, ומסמנים בלב מה ייכנס לאלבום.</p>
 
     <div id="upState" class="hide">
       <div class="progress"><i id="bar"></i></div>
@@ -141,7 +141,7 @@
         <label>עיר<input type="text" id="o_city" autocomplete="address-level2"></label>
         <label>מיקוד (לא חובה)<input type="text" id="o_zip" inputmode="numeric" autocomplete="postal-code"></label>
         <label>מייל (לא חובה)<input type="text" id="o_email" inputmode="email" autocomplete="email" dir="ltr" style="text-align:right"></label>
-        <label>הערות (לא חובה)<input type="text" id="o_note"></label>
+        <label>הערות (לא חובה)<input type="text" id="o_note" maxlength="300"></label>
       </div>
       <div class="note" style="text-align:right;margin:6px 0 12px">אין תשלום עכשיו. ניצור איתך קשר בטלפון לאישור המחיר והעיצוב.</div>
       <button class="btn" id="orderSend">שליחת ההזמנה</button>
@@ -232,7 +232,7 @@ async function start() {
     $('title').textContent = e.title;
     document.title = e.title + ' · MomentBook';
     show($('ev'));
-    if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; $('title').after(n); }
+    if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; $('title').after(n); show($('how'), false); }
     else show($('bar0'));
     load();
   } catch { show($('bad')); }
@@ -380,11 +380,18 @@ $('orderSend').onclick = async () => {
   const v = id => $(id).value.trim();
   show($('orderErr'), false);
   if (!v('o_name') || !v('o_phone') || !v('o_addr') || !v('o_city')) { $('orderErr').textContent = 'צריך שם, טלפון, כתובת ועיר.'; show($('orderErr')); return; }
-  if (scope === 'mine' && !v('name')) { $('orderErr').textContent = 'כדי לבחור "רק התמונות שלי", כתבו למעלה את השם שאיתו העליתם.'; show($('orderErr')); return; }
+  // a guest who gave no name is known only by the photos sent from this browser, so the order lists them (the note holds 500 letters)
+  const ids = [...myIds()], unnamed = scope === 'mine' && !v('name');
+  if (unnamed && !ids.length) { $('orderErr').textContent = 'לא מצאנו תמונות שהעליתם מהטלפון הזה. אפשר להזמין את כל תמונות האירוע.'; show($('orderErr')); return; }
+  let note = v('o_note');
+  if (unnamed) {
+    const head = `[בלי שם, ${ids.length} תמונות:`, room = Math.floor((500 - note.length - head.length - 7) / 9), list = ids.slice(0, Math.max(0, room)).map(i => i.slice(0, 8));
+    note = `${note} ${head} ${list.join(' ')}${list.length < ids.length ? ' ועוד' : ''}]`.trim();
+  }
   $('orderSend').disabled = true;
   try {
     const id = await rpc('create_album_request', { p_code: ev.code, p_scope: scope, p_uploader: v('name'), p_copies: copies,
-      p_name: v('o_name'), p_phone: v('o_phone'), p_email: v('o_email') || null, p_address1: v('o_addr'), p_city: v('o_city'), p_zip: v('o_zip') || null, p_note: v('o_note') || null });
+      p_name: v('o_name'), p_phone: v('o_phone'), p_email: v('o_email') || null, p_address1: v('o_addr'), p_city: v('o_city'), p_zip: v('o_zip') || null, p_note: note || null });
     $('orderNum').textContent = 'מספר הזמנה: ' + String(id).slice(0, 8).toUpperCase();
     show($('orderForm'), false); show($('orderDone'));
   } catch { $('orderErr').textContent = 'לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.'; show($('orderErr')); }
