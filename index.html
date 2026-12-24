@@ -118,7 +118,7 @@
     <div class="grid" id="grid"></div>
     <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
 
-    <div class="print" id="orderBox">
+    <div class="print hide" id="orderBox">
       <b>רוצים אלבום מודפס מהאירוע? 📖</b>
       <span class="note">אנחנו מעצבים אלבום מהתמונות של האירוע, מדפיסים בכריכה קשה ושולחים עד הבית.</span>
       <div style="height:12px"></div>
@@ -153,7 +153,7 @@
       <div class="note" id="orderNum"></div>
       <div class="note">ניצור איתך קשר בקרוב לאישור ולתשלום.</div>
     </div>
-    <div class="card" id="appPromo" style="background:#fff8e1;margin-top:18px">
+    <div class="card hide" id="appPromo" style="background:#fff8e1;margin-top:18px">
       <b style="font-size:18px">ואם יש לכם אלפי תמונות בגלריה? ✨</b>
       <div style="font-size:15px;margin:6px 0 12px;color:var(--muted)">MomentBook מכינה לבד אלבומים מהחגים, מימי ההולדת ומהטיולים שלכם, ומנקה כפולות ותמונות מטושטשות. הכול בתוך הטלפון.</div>
       <a class="btn" id="appLink" style="text-decoration:none">להורדת האפליקציה</a>
@@ -232,7 +232,7 @@ async function start() {
     $('title').textContent = e.title;
     document.title = e.title + ' · MomentBook';
     show($('ev'));
-    if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; $('title').after(n); show($('how'), false); }
+    if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; n.id = 'shut'; $('title').after(n); show($('how'), false); }
     else show($('bar0'));
     load();
   } catch { show($('bad')); }
@@ -275,7 +275,10 @@ async function load() {
   const say = () => { $('picked').textContent = chosen.size ? `נבחרו לאלבום ${chosen.size} מתוך ${mine.length}` : 'סמנו בלב את מה שייכנס לאלבום'; };
   say(); show($('mine'), mine.length);
   $('count').textContent = !rest.length ? '' : mine.length ? 'התמונות של כולם' : `${rows.length} תמונות`;
-  show($('empty'), !rows.length);
+  if (ev.closed && !rows.length) $('shut').textContent = 'המארגנים סגרו את האירוע להעלאות.';
+  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : 'עוד אין תמונות. תהיו הראשונים! 🎉'; show($('empty'), !rows.length);
+  // at first only the camera and the gallery; the printed album is offered once there is something to print (user, 2026-12-24)
+  show($('appPromo'), rows.length); show($('orderBox'), rows.length && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
   const cell = (p, onMine) => {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
     const img = new Image(); img.loading = 'lazy'; img.onerror = () => { img.onerror = null; img.src = url; };
