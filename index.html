@@ -58,6 +58,9 @@
   .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
   .print { text-align:center; margin:28px 0 0; padding:18px; border:1.5px dashed #d9ccba; border-radius:16px; }
   .print b { display:block; font-size:17px; margin-bottom:4px; }
+  .done { display:block; text-align:center; text-decoration:none; color:#fff; background:var(--red); border-radius:22px; padding:16px; margin:4px 0 18px; }
+  .done b { display:block; font-family:Bellefair,Heebo,serif; font-weight:400; font-size:32px; line-height:1.15; }
+  .done span { font-size:17px; }
   .hide { display:none !important; }
   .seg { display:flex; gap:8px; }
   .seg button { flex:1; font:inherit; font-size:15px; padding:11px 6px; border-radius:12px; border:1.5px solid var(--line); background:#fff; color:var(--ink); }
@@ -100,6 +103,8 @@
   <section id="ev" class="hide">
     <h1 id="title"></h1>
     <p class="sub" id="how">מצלמים כמה שרוצים, ומסמנים בלב מה ייכנס לאלבום.</p>
+
+    <a class="done hide" id="ready"><b>האלבום מוכן!</b><span>לדפדף, ולהזמין גם לכם</span></a>
 
     <div id="upState" class="hide">
       <div class="progress"><i id="bar"></i></div>
@@ -234,6 +239,7 @@ async function start() {
     show($('ev'));
     if (e.closed) { const n = document.createElement('p'); n.className = 'note'; n.textContent = 'המארגנים סגרו את האירוע להעלאות. אפשר עדיין לצפות ולהזמין אלבום.'; n.id = 'shut'; $('title').after(n); show($('how'), false); }
     else show($('bar0'));
+    rpc('group_album', { p_code: code }).then(g => { if (!g) return; group = true; $('ready').href = 'a/?c=' + code; show($('ready')); show($('orderBox'), false); show($('orderForm'), false); }).catch(() => {});
     load();
   } catch { show($('bad')); }
 }
@@ -267,6 +273,8 @@ const smallOf = path => path.replace(/\.jpg$/, '-s.jpg');
 const mineKey = () => 'mb-mine-' + ev.code;
 const myIds = () => { try { return new Set(JSON.parse(localStorage.getItem(mineKey())) || []); } catch { return new Set(); } };
 const rememberMine = id => { try { localStorage.setItem(mineKey(), JSON.stringify([...myIds(), id])); } catch {} };
+// the organiser opened the finished album to the guests: they look through it and join one order there, instead of each ordering alone
+let group = false;
 async function load() {
   const [rows, loved] = await Promise.all([rpc('event_photos_list', { p_code: ev.code }), rpc('event_hearts', { p_code: ev.code, p_guest: guest }).catch(() => null)]);
   const hearts = new Map((loved || []).map(h => [h.photo_id, h])), ids = myIds();
@@ -278,7 +286,7 @@ async function load() {
   if (ev.closed && !rows.length) $('shut').textContent = 'המארגנים סגרו את האירוע להעלאות.';
   $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : 'עוד אין תמונות. תהיו הראשונים! 🎉'; show($('empty'), !rows.length);
   // at first only the camera and the gallery; the printed album is offered once there is something to print (user, 2026-12-24)
-  show($('appPromo'), rows.length); show($('orderBox'), rows.length && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
+  show($('appPromo'), rows.length); show($('orderBox'), rows.length && !group && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
   const cell = (p, onMine) => {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
     const img = new Image(); img.loading = 'lazy'; img.onerror = () => { img.onerror = null; img.src = url; };
