@@ -119,7 +119,7 @@ var RecipePage = (() => {
     const box = (b) => `position:absolute;right:${u(b.x)};top:${u(b.y)};width:${u(b.w)};height:${u(b.h)};`;
     const text = (s, size, css = "", fam = "Heebo") => `<div dir="auto" style="font-family:${fam};font-size:${u(size)};text-align:right;overflow-wrap:anywhere;${css}">${esc(s)}</div>`;
     const part = (n) => c.edit ? ` data-part="${n}"` : "";
-    const spot = (b, n, label) => `<div${part(n)} style="${box(b)}border:${u(0.4)} dashed ${dk ? "#d9b493" : "#b39c80"};box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;color:${acc};font-family:Heebo"><span style="font-size:${u(13)};line-height:1;font-weight:300">+</span><span style="font-size:${u(6.4)};margin-top:${u(1.5)}">${label}</span></div>`;
+    const spot = (b, n, label) => `<div${part(n)} style="${box(b)}background:${dk ? "rgba(217,180,147,.16)" : "rgba(179,156,128,.16)"};box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;color:${acc};font-family:Heebo"><span style="font-size:${u(13)};line-height:1;font-weight:300">+</span><span style="font-size:${u(6.4)};margin-top:${u(1.5)}">${label}</span></div>`;
     const pic = (which, b) => {
       const p = c.photo(which, b.w * c.S / 100, b.h * c.S / 100);
       return `<div${p.tag}${part(which)} style="${box(b)}${p.css}"></div>`;
