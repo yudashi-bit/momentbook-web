@@ -48,6 +48,13 @@
   .ok { color:#1d7a46; font-weight:700; text-align:center; margin-top:10px; }
   .err { color:var(--red); text-align:center; margin-top:10px; }
   .empty { text-align:center; color:var(--muted); padding:28px 10px; }
+  /* before the first photo: an empty album, waiting (user, 2026-12-25: the page must not be empty) */
+  .empty.blank { position:relative; padding:0; aspect-ratio:815/780; border-radius:18px; background:url(blank-album.jpg) center/cover; color:var(--ink); container-type:inline-size; }
+  .empty.blank span { position:absolute; left:8%; width:54%; top:57%; font-family:Bellefair,Heebo,serif; font-size:9.2cqw; line-height:1.15; transform:rotate(-7deg); white-space:pre-line; }
+  /* the printed album: a cover with a photo of this very event */
+  .cover { position:relative; width:210px; height:210px; margin:2px auto 20px; background:linear-gradient(270deg,#d9ccb8 0,#efe5d5 4%,#e2d6c4 6%,#f1e8da 9%,#eee4d5 100%); border-radius:5px 2px 2px 5px; box-shadow:-5px 0 0 -1px #fffdf8,-6px 1px 0 -1px #cdbfa9,0 14px 26px #3a221040,0 3px 6px #3a221030; overflow:visible; }
+  .cover img { position:absolute; left:0; bottom:0; width:94%; height:62%; object-fit:cover; object-position:50% 25%; border-radius:0 0 0 5px; }
+  .cover i { position:absolute; left:10px; right:22px; top:0; height:38%; display:flex; align-items:center; justify-content:center; font:400 24px/1.1 Bellefair,Heebo,serif; color:var(--ink); }
   .cell { position:relative; }
   .heart { position:absolute; left:0; bottom:0; min-width:44px; height:44px; padding:0 8px; display:flex; align-items:center; gap:4px; background:none; border:0; color:#fff; font:700 15px/1 inherit; font-family:inherit; cursor:pointer; filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
   .heart svg { width:24px; height:24px; fill:rgba(0,0,0,.18); stroke:#fff; stroke-width:1.8; stroke-linejoin:round; }
@@ -127,7 +134,8 @@
     <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
 
     <div class="print hide" id="orderBox">
-      <b>האירוע הזה, על המדף שלכם</b>
+      <div class="cover" aria-hidden="true"><i id="coverName"></i><img id="coverPic" alt=""></div>
+      <b>האירוע הזה, גם בבית שלכם</b>
       <span class="note">אלבום מודפס בכריכה קשה, עם התמונות של כולם. מגיע עד הבית.</span>
       <div style="height:12px"></div>
       <button class="btn" id="orderOpen">אני רוצה אלבום</button>
@@ -298,9 +306,13 @@ async function load() {
   const say = () => { $('picked').textContent = chosen.size ? `נבחרו לאלבום ${chosen.size} מתוך ${mine.length}` : 'סמנו בלב את מה שייכנס לאלבום'; };
   say(); show($('mine'), mine.length);
   if (ev.closed && !rows.length) $('shut').textContent = 'המארגנים סגרו את האירוע להעלאות.';
-  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'התמונה הראשונה יכולה להיות שלכם.'; show($('empty'), !rest.length);
+  const blank = !ev.closed && !rows.length; $('empty').classList.toggle('blank', blank);
+  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'התמונה הראשונה יכולה להיות שלכם'; if (blank) { const t = document.createElement('span'); t.textContent = 'התמונה הראשונה\nיכולה להיות\nשלכם'; $('empty').replaceChildren(t); } show($('empty'), !rest.length);
   // at first only the camera and the gallery; the printed album is offered once there is something to print (user, 2026-12-24)
   show($('appPromo'), rows.length); show($('orderBox'), rows.length && !group && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
+  // on the cover: the photo with the most hearts, otherwise the first one
+  const best = rows.reduce((a, p) => !a || (hearts.get(p.id)?.hearts || 0) > (hearts.get(a.id)?.hearts || 0) ? p : a, null);
+  if (best) { $('coverName').textContent = ev.title; $('coverPic').src = `${API}/storage/v1/object/public/event-photos/${best.path}`; }
   const cell = (p, onMine) => {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
     const img = new Image(); img.loading = 'lazy'; img.onerror = () => { img.onerror = null; img.src = url; };
