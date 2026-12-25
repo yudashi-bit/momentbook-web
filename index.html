@@ -192,20 +192,20 @@
   <button type="button" class="link" id="noName">בלי שם</button>
 </form></div>
 
-<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה<br><button type="button" id="tell">דיווח על התמונה</button></div></div>
+<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה<br><button type="button" id="tell">משהו בתמונה מפריע?</button></div></div>
 
 <div class="ask hide" id="tellAsk"><form>
-  <div id="tell1"><b>מה הבעיה בתמונה?</b>
-    <p class="note">מי שפתח את האירוע יקבל את הדיווח, בלי השם שלך.</p>
-    <button type="button" class="btn ghost" data-why="bad">התמונה פוגעת</button>
-    <button type="button" class="btn ghost" data-why="me">אני או הילד שלי בתמונה</button>
-    <button type="button" class="btn ghost" id="mute">להסתיר אצלי את מי ששלח</button>
+  <div id="tell1"><b>משהו בתמונה מפריע?</b>
+    <p class="note">מה שתבחרו יעבור למי שפתח את האירוע, בלי לומר ממי זה הגיע. אצלכם התמונה תיעלם מיד.</p>
+    <button type="button" class="btn ghost" data-why="bad">התמונה לא מכבדת</button>
+    <button type="button" class="btn ghost" data-why="me">אני או הילדים שלי בתמונה, ועדיף בלי</button>
+    <button type="button" class="btn ghost" id="mute">לא להציג לי תמונות מאותו אדם</button>
     <div class="err hide" id="tellErr" role="alert">לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.</div>
     <button type="button" class="link" data-end>ביטול</button></div>
   <div id="tell2" class="hide"><b id="tellDone"></b>
     <p class="note" id="tellNote"></p>
     <button type="button" class="btn" data-end>סיום</button>
-    <button type="button" class="link" id="mute2">להסתיר אצלי גם את שאר התמונות ממי ששלח</button></div>
+    <button type="button" class="link" id="mute2">לא להציג לי גם תמונות אחרות מאותו אדם</button></div>
 </form></div>
 
 <script>
@@ -328,11 +328,11 @@ const tellBy = async f => {
 };
 document.querySelectorAll('#tellAsk [data-why]').forEach(b => b.onclick = () => tellBy(async () => {
   await rpc('report_photo', { p_code: ev.code, p_photo: shown, p_guest: guest, p_why: b.dataset.why });
-  show($('mute2')); tellStep(['תודה, הדיווח נשלח', 'התמונה לא תופיע אצלך יותר. מי שפתח את האירוע יחליט אם להוריד אותה לכולם.']);
+  show($('mute2')); tellStep(['תודה שסיפרתם', 'מעכשיו התמונה לא תופיע אצלכם. מי שפתח את האירוע יראה את הבקשה ויחליט אם להשאיר אותה באלבום.']);
 }));
 $('mute').onclick = $('mute2').onclick = () => tellBy(async () => {
   const ok = await rpc('mute_sender', { p_code: ev.code, p_photo: shown, p_guest: guest });
-  show($('mute2'), false); tellStep(ok ? ['התמונות הוסתרו', 'לא תראו יותר תמונות ממי ששלח את התמונה הזאת. אצל האחרים לא השתנה דבר.'] : ['לא ידוע מי שלח', 'אפשר לדווח על התמונה עצמה, והיא תיעלם אצלך.']);
+  show($('mute2'), false); tellStep(ok ? ['סידרנו את זה', 'תמונות מאותו אדם לא יופיעו אצלכם יותר. אצל כל האחרים האלבום נשאר כמו שהיה.'] : ['לא הצלחנו למצוא מי שלח', 'אפשר לבחור מה מפריע בתמונה עצמה, והיא תיעלם אצלכם.']);
 });
 $('refresh').onclick = e => { e.preventDefault(); load(); };
 $('lbx').onclick = () => $('lb').classList.remove('on');
@@ -367,7 +367,7 @@ async function sendAll(files) {
   $('bar').style.width = '100%';
   show($('upState'), false);
   if (ok) { $('upOk').textContent = ok === 1 ? 'התמונה עלתה, תודה! 🤍' : `${ok} תמונות עלו, תודה! 🤍`; show($('upOk')); }
-  if (blocked) { $('upErr').textContent = 'אי אפשר להוסיף תמונות מהטלפון הזה. אפשר לפנות למי שפתח את האירוע.'; show($('upErr')); }
+  if (blocked) { $('upErr').textContent = 'כרגע אי אפשר להוסיף תמונות מהטלפון הזה. מי שפתח את האירוע יוכל לעזור.'; show($('upErr')); }
   else if (fail) { $('upErr').textContent = `${fail} תמונות לא עלו. כדאי לבדוק את האינטרנט ולנסות שוב.`; show($('upErr')); }
   load();
 }
