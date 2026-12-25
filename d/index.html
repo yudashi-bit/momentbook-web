@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>שלחו לך אלבום</title>
+<meta name="description" content="נוגעים, ומדפדפים באלבום.">
+<meta name="theme-color" content="#fbf7f0">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="שלחו לך אלבום">
+<meta property="og:description" content="נוגעים, ומדפדפים באלבום.">
+<meta property="og:image" content="https://yudashi-bit.github.io/momentbook-web/d/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500&family=Bellefair&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --paper:#fbf7f0; --ink:#2a1a12; --muted:#75624f; --line:#e4d3b6; }
+* { box-sizing:border-box; min-width:0; -webkit-tap-highlight-color:transparent; }
+body { margin:0; background:var(--paper); color:var(--ink); font:400 18px/1.45 Heebo,system-ui,sans-serif; overflow:hidden; }
+main { overflow:clip; height:100dvh; min-height:340px; display:grid; grid-template-rows:auto minmax(0,1fr) auto; padding:calc(max(20px,3.4dvh) + env(safe-area-inset-top)) 0 calc(max(22px,3.6dvh) + env(safe-area-inset-bottom)); }
+.hide { display:none !important; }
+header, footer { text-align:center; padding:0 24px; } header { grid-row:1; } #stage { grid-row:2; } footer { grid-row:3; }
+h1 { font:400 clamp(34px,13vw,52px)/1.05 Bellefair,serif; margin:0; text-wrap:balance; overflow-wrap:anywhere; }
+header p { margin:0 0 8px; color:var(--muted); }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; } .row input { outline:none; } .row:focus-within { border-color:var(--ink); }
+.pill { display:block; width:100%; max-width:420px; min-height:58px; margin:0 auto; border-radius:30px; background:var(--ink); color:#fffaf0; font-size:20px; font-weight:500; }
+.thin { min-height:44px; margin-top:8px; padding:0 4px; color:inherit; text-decoration:none; } a.thin { display:block; padding-top:10px; }
+.thin span { border-bottom:1px solid #cdb994; padding-bottom:3px; }
+/* the album: every leaf turns around the middle, from left to right, like a Hebrew book */
+#stage { position:relative; perspective:2200px; touch-action:pan-y; cursor:grab; }
+#book { position:absolute; left:50%; top:50%; transform-style:preserve-3d; direction:ltr; }
+.leaf { position:absolute; left:0; top:0; width:50%; height:100%; transform-origin:100% 50%; transform-style:preserve-3d; will-change:transform; }
+.side { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#fff; box-shadow:0 0 0 .5px #0000001a; overflow:hidden; }
+.side.b { transform:rotateY(180deg); }
+.side.in { background:#efe8dc; }
+.side img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s; -webkit-user-drag:none; user-select:none; }
+.side img.on { opacity:1; }
+.side::after { content:''; position:absolute; inset:0; background:linear-gradient(270deg,#0000001f,#0000 7%); }
+.side.b::after { background:linear-gradient(90deg,#0000001f,#0000 7%); }
+.side.cov::after { background:none; }
+.side u { position:absolute; inset:0; background:#2a1a12; opacity:0; z-index:1; }
+#shade { position:absolute; inset:0; box-shadow:0 14px 30px #3a221038; }
+.nav { display:flex; justify-content:center; align-items:center; gap:22px; direction:rtl; color:var(--muted); }
+.nav button { width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:#fffaf0; display:grid; place-items:center; }
+.nav button:disabled { opacity:.3; }
+.nav span { min-width:112px; text-align:center; }
+svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.hint { margin:12px 0 0; color:var(--muted); font-size:16px; }
+.quiet { font-size:16px; color:var(--muted); margin:12px 0 0; }
+.msg { height:100dvh; display:grid; align-content:center; justify-items:center; text-align:center; padding:0 32px; }
+.msg p { color:var(--muted); margin:12px 0 0; }
+.err { color:#a3122b !important; margin-top:14px !important; }
+[data-at] .v { display:none; }
+[data-at=closed] .v.closed, [data-at=open] .v.open, [data-at=end] .v.end { display:block; }
+[data-at=open] .v.open.nav { display:flex; }
+#ask { position:fixed; inset:0; background:var(--paper); display:none; overflow:auto; padding:0 28px 30px; text-align:center; }
+#ask.on { display:grid; align-content:center; justify-items:stretch; }
+#ask > * { width:100%; max-width:420px; margin-inline:auto; }
+#ask h2 { font:400 44px/1.08 Bellefair,serif; margin:0 0 8px; }
+#ask img { width:170px; height:auto; display:block; margin-bottom:20px; box-shadow:0 12px 26px #3a221033; }
+#ask p { text-wrap:balance; color:var(--muted); margin:0 auto 14px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:14px; min-height:62px; border-bottom:1px solid var(--line); text-align:start; }
+.row > span:first-child { color:var(--muted); }
+.row input { flex:1; font:inherit; font-size:18px; color:var(--ink); border:0; background:none; text-align:left; padding:10px 0; }
+.qty { display:flex; align-items:center; gap:16px; }
+.qty button { width:44px; height:44px; border:1px solid var(--ink); border-radius:50%; font-size:24px; line-height:1; }
+#x { position:absolute; top:calc(16px + env(safe-area-inset-top)); right:18px; width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:#fffaf0; display:grid; place-items:center; margin:0; }
+/* the short video comes first; when it ends the album opens */
+#film { position:fixed; inset:0; z-index:5; background:#1c120c; color:#fffaf0; display:grid; grid-template-rows:minmax(0,1fr) auto; justify-items:center; padding:env(safe-area-inset-top) 0 calc(10px + env(safe-area-inset-bottom)); opacity:0; pointer-events:none; visibility:hidden; transition:opacity .6s, visibility 0s .6s; }
+#film.on { opacity:1; pointer-events:auto; visibility:visible; transition:opacity .3s; }
+#film video { width:100%; height:100%; object-fit:contain; }
+#film .thin { margin:0; min-height:52px; padding:0 20px; }
+.money { font:400 40px/1.1 Bellefair,serif; color:var(--ink) !important; margin:4px auto 6px !important; }
+.owe { color:var(--ink); font-size:18px; }
+@media (orientation:landscape) { .v.hint { display:none !important; } }
+@media (orientation:landscape) and (max-height:520px) {
+  main { padding:10px 0 calc(8px + env(safe-area-inset-bottom)); } h1 { font-size:34px; } .hint, .quiet, [data-at=open] header { display:none !important; }
+  .nav button { width:44px; height:44px; } .pill { min-height:48px; } .thin { margin-top:0; }
+  #ask.on { align-content:start; padding-top:16px; } #ask img { display:none; }
+}
+</style>
+</head>
+<body>
+<main id="m" data-at="closed" class="hide">
+  <header>
+    <div class="v closed"><p>שלחו לך אלבום</p><h1 class="title"></h1></div>
+    <div class="v open"><h1 class="title"></h1></div>
+    <div class="v end"><h1>עד הפעם הבאה</h1></div>
+  </header>
+  <div id="stage"><div id="book"><div id="shade"></div></div></div>
+  <footer>
+    <div class="v closed"><button class="pill" id="go">פותחים את האלבום</button><p class="quiet" id="until"></p></div>
+    <div class="v open nav"><button id="prev" aria-label="אחורה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="where" aria-live="polite"></span><button id="next" aria-label="קדימה"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <p class="v open hint">מסובבים את הטלפון, והאלבום גדל</p>
+    <div class="v end"><button class="pill" id="want"></button><button class="thin" id="again"><span></span></button></div>
+  </footer>
+</main>
+<section id="film" aria-label="הסרטון"><video id="vid" playsinline preload="metadata"></video><button class="thin" id="skip"><span>ישר לאלבום</span></button></section>
+<section id="ask" role="dialog" aria-label="בקשת אלבום מודפס">
+  <button id="x" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <img id="askImg" alt="">
+  <h2 id="askT"></h2>
+  <p id="askP"></p>
+  <p class="money hide" id="money"></p>
+  <p id="cost"></p>
+  <button class="thin hide" id="edit"><span>לשנות</span></button>
+  <form id="f">
+    <div class="row"><span>כמה אלבומים?</span><div class="qty"><button type="button" id="plus" aria-label="עוד אלבום">+</button><span id="n">1</span><button type="button" id="minus" aria-label="אלבום אחד פחות">−</button></div></div>
+    <div class="row hide" id="sumRow"><span>ביחד</span><span id="sum"></span></div>
+    <label class="row"><span>השם שלך</span><input id="name" autocomplete="name" maxlength="40"></label>
+    <p class="err hide" id="err" role="alert"></p>
+    <button class="pill" id="send" style="margin-top:26px"></button>
+  </form>
+  <a class="thin hide" id="own"><span>להכין אלבום משלי</span></a>
+</section>
+<section id="bad" class="msg hide"><div><h1>האלבום לא כאן</h1><p>כדאי לבדוק את הקישור, או לבקש אותו שוב ממי ששלח.</p></div></section>
+<section id="shut" class="msg hide"><div><h1>הקישור נסגר</h1><p>אפשר לבקש ממי ששלח לך את האלבום לפתוח אותו שוב.</p></div></section>
+<section id="off" class="msg hide"><div><h1>לא הצלחנו לפתוח</h1><p>כדאי לבדוק שיש אינטרנט, ולרענן את הדף.</p></div></section>
+<script>
+{
+  const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co', KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
+  const APP_URL = ''; // the app's page in the store: fill in once it is there
+  const $ = id => document.getElementById(id), show = (id, on = true) => $(id).classList.toggle('hide', !on);
+  async function rpc(name, body) {
+    const r = await fetch(`${API}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || name + ' ' + r.status);
+    return r.json();
+  }
+  const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+  const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // a random id, kept only in this browser: whoever asked for an album can come back and change it
+  let guest = keep('mb-guest');
+  if (!guest) { guest = ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); keep('mb-guest', guest); }
+  const albums = n => (n === 1 ? 'אלבום אחד' : `${n} אלבומים`);
+  let g = null, N = 0, last = 0, leaves = [], pics = [];
+  const url = k => `${API}/storage/v1/object/public/digital-pages/${g.pages[k]}`;
+  // a picture is asked for only when its page is near, and once more if it failed
+  const load = i => { if (!i || i.src) return; i.onload = () => i.classList.add('on'); i.onerror = () => { if (i.dataset.again) return; i.dataset.again = 1; setTimeout(() => { i.src = url(i.dataset.k) + '?again'; }, 1500); }; i.src = url(i.dataset.k); };
+  const side = (k, c) => {
+    const d = document.createElement('div'); d.className = `side ${c}` + (k === null ? ' in' : '') + (k === 0 || k === last ? ' cov' : ''); d.append(document.createElement('u'));
+    if (k !== null) { const i = document.createElement('img'); i.alt = k === 0 ? 'הכריכה' : k === last ? 'הכריכה מאחור' : `עמוד ${k}`; i.draggable = false; i.dataset.k = k; d.append(i); }
+    return d;
+  };
+  // each leaf: what is seen before it turns, and what is seen after. The first page faces the inside of the cover, and so does the last
+  function build() {
+    last = g.pages.length - 1; const sheets = [[0, null]];
+    for (let k = 1; k < last; k += 2) sheets.push([k, k + 1 < last ? k + 1 : last]);
+    if (last % 2) sheets.push([null, last]);
+    N = sheets.length;
+    leaves = sheets.map(([a, b]) => { const l = document.createElement('div'); l.className = 'leaf'; l.append(side(a, 'a'), side(b, 'b')); $('book').append(l); return l; });
+    pics = leaves.map(l => [...l.querySelectorAll('img')]);
+  }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pos = 0, goal = 0, raf = 0; // pos: how many leaves have turned, a fraction while one is turning
+  const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+  function draw() {
+    if (!g || !N) return;
+    const K = g.tall || 1;
+    const W = $('stage').clientWidth, H = $('stage').clientHeight, open = Math.min(1, pos, N - pos); // 0 closed, 1 open
+    const flat = Math.min(W - 16, H * 1.94 / K, 1500), shut = Math.min((W - 72) * 2, H * 1.72 / K, 1300), w = shut + (flat - shut) * open;
+    const b = $('book'), dx = pos < 1 ? (1 - pos) / 4 : pos > N - 1 ? -(pos - N + 1) / 4 : 0;
+    b.style.width = w + 'px'; b.style.height = w / 2 * K + 'px'; b.style.transform = `translate(-50%,-50%) translateX(${dx * w}px)`;
+    const lid = t => 50 * (1 - Math.max(0, -Math.cos(Math.PI * t))) + '%'; // the shadow grows with the cover
+    $('shade').style.left = pos > N - 1 ? lid(N - pos) : 0; $('shade').style.right = pos < 1 ? lid(pos) : 0;
+    leaves.forEach((l, i) => {
+      const t = Math.max(0, Math.min(1, pos - i)), near = Math.abs(i + .5 - pos) < 2.1;
+      if (Math.abs(i + .5 - pos) < 3.6) pics[i].forEach(load);
+      l.style.visibility = near ? '' : 'hidden'; if (!near) return;
+      l.style.transform = `rotateY(${t * 180}deg)`; l.style.zIndex = t > 0 && t < 1 ? 50 : t ? i + 1 : N - i;
+      l.children[0].firstChild.style.opacity = t < .5 ? t * .5 : 0; l.children[1].firstChild.style.opacity = t > .5 ? (1 - t) * .5 : 0;
+    });
+    const k = Math.round(pos); $('m').dataset.at = k === 0 ? 'closed' : k === N ? 'end' : 'open';
+    if (k && k < N) $('where').textContent = k === 1 ? 'עמוד 1' : 2 * k - 1 < last ? `עמודים ${2 * k - 2}–${2 * k - 1}` : `עמוד ${2 * k - 2}`;
+  }
+  function go(to, from = pos) {
+    goal = Math.max(0, Math.min(N, to)); cancelAnimationFrame(raf); if (calm) { pos = goal; return draw(); }
+    const t0 = performance.now(), a = pos, ms = Math.min(1500, 260 + 620 * Math.abs(goal - a));
+    const step = now => { const t = Math.min(1, Math.max(0, (now - t0) / ms)); pos = a + (goal - a) * ease(t); draw(); if (t < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step);
+  }
+  // a finger moves the leaf itself; letting go finishes the turn or lets it fall back
+  let d = null; const st = $('stage');
+  st.addEventListener('pointerdown', e => { if (e.isPrimary) { cancelAnimationFrame(raf); d = { x: e.clientX, pos, base: Math.round(pos), moved: false, t: performance.now() }; } });
+  addEventListener('pointermove', e => { if (!d || !e.isPrimary) return; const x = e.clientX - d.x; if (Math.abs(x) > 6) d.moved = true; if (d.moved) { pos = Math.max(0, Math.min(N, Math.max(d.base - 1, Math.min(d.base + 1, d.pos + x / (st.clientWidth * .7))))); draw(); } });
+  const up = e => { if (!d || !e.isPrimary) return; const x = e.clientX - d.x, r = st.getBoundingClientRect(), quick = performance.now() - d.t < 350, was = d; d = null;
+    if (e.type === 'pointercancel') return go(was.base);
+    if (!was.moved) return go(was.base + (was.base === 0 || (was.base < N && e.clientX < r.left + r.width / 2) ? 1 : -1));
+    const far = pos - was.base; go(was.base + (Math.abs(far) > .3 || (quick && Math.abs(x) > 24) ? Math.sign(x) : 0)); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  // the video starts from a tap, so it has its sound; whatever stops it leads to the album
+  const vid = $('vid'), toAlbum = () => { if (!$('film').classList.contains('on')) return; $('film').classList.remove('on'); vid.pause(); go(1, 0); };
+  function start() {
+    if (!g.video) return go(Math.round(goal) + 1);
+    $('film').classList.add('on'); try { vid.currentTime = 0; } catch {} const p = vid.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') toAlbum(); });
+  }
+  vid.onended = vid.onerror = toAlbum; $('skip').onclick = toAlbum; vid.onclick = () => (vid.paused ? vid.play().catch(() => {}) : vid.pause());
+  $('go').onclick = start; $('next').onclick = () => go(Math.round(goal) + 1); $('prev').onclick = () => go(Math.round(goal) - 1); $('again').onclick = () => go(0);
+  addEventListener('keydown', e => { if ($('film').classList.contains('on')) { if (e.key === 'Escape') toAlbum(); return; } if ($('ask').classList.contains('on')) { if (e.key === 'Escape') $('x').click(); return; } if (e.key === 'ArrowLeft') go(goal + 1); if (e.key === 'ArrowRight') go(goal - 1); });
+  new ResizeObserver(draw).observe(st);
+  // asking for a printed one: the request goes to whoever sent the album
+  let n = 1, busy = false;
+  const tell = s => { $('err').textContent = s; show('err', !!s); };
+  // what one album costs when so many are ordered together
+  const eachAt = k => { let v = null; for (const x of g.steps || []) if (k >= x.from) v = x.each; return v; };
+  let editing = false;
+  function form() {
+    const mine = g.mine, final = mine && (mine.ordered || g.locked), sent = mine && (final || !editing), same = mine && mine.copies === n && mine.name === $('name').value.trim(), each = eachAt(g.others + n), next = (g.steps || []).find(x => x.from > g.others + n);
+    $('want').textContent = !mine ? 'רוצה גם אלבום מודפס?' : mine.ordered ? 'האלבום שלך הוזמן' : g.locked && mine.each ? `להעביר: ${mine.each * mine.copies} ₪` : `ביקשת ${albums(mine.copies)}`;
+    show('f', !sent && !g.locked); show('edit', !!sent && !final); show('money', !!sent && !!mine.each);
+    if (!mine && g.locked) { $('askT').textContent = 'הרשימה נסגרה'; $('askP').textContent = 'אפשר לדבר עם מי ששלח לך את האלבום.'; $('cost').textContent = ''; return; }
+    if (final) {
+      $('askT').textContent = mine.ordered ? 'האלבום הוזמן' : mine.gift ? 'הבקשה נשלחה' : 'המחיר נסגר'; $('askP').textContent = mine.gift ? `${albums(mine.copies)}, במתנה ממי ששלח לך.` : mine.each ? `${albums(mine.copies)}. להעביר למי ששלח לך:` : albums(mine.copies);
+      $('money').textContent = mine.each ? `${mine.each * mine.copies} ₪` : ''; $('cost').textContent = mine.each ? 'זה המחיר הסופי, כולל המשלוח.' : ''; return;
+    }
+    $('askT').textContent = sent ? 'הבקשה נשלחה' : 'אלבום כזה, בבית';
+    $('askP').textContent = sent ? `${albums(mine.copies)}${mine.gift ? ', במתנה ממי ששלח לך' : each ? `. עכשיו ${each * n} ₪, כולל המשלוח` : ''}.` : each ? `עכשיו ${each} ₪ לאלבום, כולל המשלוח.` : 'הבקשה מגיעה למי ששלח לך את האלבום, ומזמינים יחד.';
+    $('cost').textContent = !each || (mine && mine.gift) ? '' : next ? 'כשמצטרפים עוד, המחיר יורד לכולם. עוד לא משלמים.' : 'עוד לא משלמים.';
+    $('n').textContent = n; $('sum').textContent = each && n > 1 ? `${each * n} ₪` : ''; show('sumRow', !!each && n > 1);
+    $('send').textContent = !mine ? 'אני רוצה אלבום' : n ? 'לעדכן' : 'לבטל את הבקשה'; $('send').classList.toggle('hide', !!same); $('send').disabled = busy;
+  }
+  // the price moves as others join, so it is asked for again whenever this is opened
+  const refresh = async () => { try { const x = await rpc('digital_album', { p_code: code, p_guest: guest }); if (x && x.open) { g = { ...x, pages: g.pages, tall: g.tall, video: g.video }; form(); } } catch {} };
+  const qty = k => { n = Math.max(g.mine ? 0 : 1, Math.min(20, n + k)); form(); };
+  $('plus').onclick = () => qty(1); $('minus').onclick = () => qty(-1); $('name').oninput = () => { tell(''); form(); };
+  $('edit').onclick = () => { editing = true; form(); };
+  $('want').onclick = () => { $('askImg').src = url(0); editing = false; if (g.mine) n = g.mine.copies; tell(''); refresh(); form(); $('ask').classList.add('on'); $('x').focus({ preventScroll: true }); }; $('x').onclick = () => $('ask').classList.remove('on');
+  $('f').onsubmit = async e => {
+    e.preventDefault(); if (busy) return; const name = $('name').value.trim(); tell('');
+    if (!name) { $('name').focus(); return tell('כותבים שם, כדי שיידעו למי האלבום.'); }
+    busy = true; form();
+    try { const x = await rpc('want_digital', { p_code: code, p_guest: guest, p_name: name, p_copies: n }); g = x; editing = false; n = x.mine ? x.mine.copies : 1; keep('mb-name', name); $('name').blur(); }
+    catch (x) { if (/already ordered|list is closed/.test(x.message)) { editing = false; await refresh(); } else tell(/closed/.test(x.message) ? 'הקישור נסגר בינתיים.' : /full/.test(x.message) ? 'הרשימה מלאה. כדאי לדבר עם מי ששלח.' : 'לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.'); }
+    finally { busy = false; form(); }
+  };
+  if (APP_URL) { $('own').href = APP_URL; show('own'); }
+  (async () => {
+    if (!code) return show('bad');
+    try { g = await rpc('digital_album', { p_code: code, p_guest: guest }); } catch { return show('off'); }
+    if (!g) return show('bad'); if (!g.open) return show('shut');
+    document.title = g.title || 'אלבום'; document.querySelectorAll('.title').forEach(h => { h.textContent = g.title; });
+    // before the order there is a date to look and to ask by; afterwards the link simply stays for a year
+    const due = g.mine && g.mine.each;
+    $('until').classList.toggle('owe', !!due);
+    $('until').textContent = due ? `${g.mine.ordered ? 'האלבום שלך הוזמן' : 'המחיר נסגר'}. להעביר למי ששלח לך: ${g.mine.each * g.mine.copies} ₪` : g.ordered ? '' : `אפשר לדפדף ולבקש אלבום עד ${new Date(g.until).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}`;
+    $('name').value = g.mine ? g.mine.name : keep('mb-name') || ''; n = g.mine ? g.mine.copies : 1;
+    if (g.video) vid.src = `${API}/storage/v1/object/public/digital-pages/${g.video}#t=0.01`;
+    $('go').textContent = g.video ? 'לסרטון, ואז לאלבום' : 'פותחים את האלבום'; $('again').firstChild.textContent = g.video ? 'לראות שוב מההתחלה' : 'מדפדפים שוב מההתחלה';
+    build(); form(); show('m'); draw();
+  })();
+}
+</script>
+</body>
+</html>
