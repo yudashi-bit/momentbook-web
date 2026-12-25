@@ -4,8 +4,8 @@
  * never between its pages, so it isn't an advertisement inside someone's memories. At a memorial there is neither.
  */
 const APP_URL = ''; // the app's page in the store: fill in once it is there. Until then nothing is shown (user, 2026-12-25: no "coming soon")
-// the same words as 'memorial' in src/kind.ts
-const MEMORIAL = /(?<![א-ת])(?:ו?[הבלמש]{0,2})(?:אזכרה|אזכרת|אזכרות|לזכר|לזכרו|לזכרה|לזכרם|הנצחה|הנצחת|יום הזיכרון|יום זיכרון|ערב זיכרון)(?![א-ת])/;
+// the same words as 'memorial' in src/kind.ts; no lookbehind here, iPhones before iOS 16.4 can't read one and the page would stop
+const MEMORIAL = /(?:^|[^א-ת])(?:ו?[הבלמש]{0,2})(?:אזכרה|אזכרת|אזכרות|לזכר|לזכרו|לזכרה|לזכרם|הנצחה|הנצחת|יום הזיכרון|יום זיכרון|ערב זיכרון)(?![א-ת])/;
 const APP_PIC = new URL('app-album.webp', document.currentScript.src).href;
 document.head.insertAdjacentHTML('beforeend', `<style>
 .app { overflow:hidden; margin:28px 0 0; border-radius:26px; background:radial-gradient(120% 70% at 25% 45%,#96182f,#7a1027 45%,#4a0c1a); color:#fff8ea; text-align:center; box-shadow:0 8px 20px #3c141440; }
@@ -22,8 +22,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .app-line u { margin-top:12px; background:#fffaf0; color:#4a0c1a; border-radius:22px; padding:9px 16px; font-size:16px; line-height:1.3; font-weight:500; text-decoration:none; white-space:nowrap; }
 </style>`);
 /** Puts the invitation into `el`, unless `title` speaks of a memorial or the app isn't in the store yet. */
+const isMemorial = title => MEMORIAL.test(title || '');
 function appCard(el, title, small) {
-  if (!APP_URL || MEMORIAL.test(title || '')) return el.replaceChildren();
+  if (!APP_URL || isMemorial(title)) return el.replaceChildren();
   el.innerHTML = small
     ? `<a href="${APP_URL}" class="app-line"><img src="${APP_PIC}" alt=""><div><b>גם הטיולים<br>והחגים שלכם,<br>מסודרים באלבום</b><u>להורדת האפליקציה</u></div></a>`
     : `<div class="app"><img src="${APP_PIC}" alt="" width="1116" height="683"><div>

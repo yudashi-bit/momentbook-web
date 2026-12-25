@@ -93,7 +93,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
   <header>
     <div class="v closed"><p>שלחו לך אלבום</p><h1 class="title"></h1></div>
     <div class="v open"><h1 class="title"></h1></div>
-    <div class="v end"><h1>עד הפעם הבאה</h1></div>
+    <div class="v end"><h1 id="bye">עד הפעם הבאה</h1></div>
   </header>
   <div id="stage"><div id="book"><div id="shade"></div></div></div>
   <footer>
@@ -265,7 +265,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
     $('name').value = g.mine ? g.mine.name : keep('mb-name') || ''; n = g.mine ? g.mine.copies : 1;
     if (g.video) vid.src = `${API}/storage/v1/object/public/digital-pages/${g.video}#t=0.01`;
     $('go').textContent = g.video ? 'לסרטון, ואז לאלבום' : 'פותחים את האלבום'; $('again').firstChild.textContent = g.video ? 'לראות שוב מההתחלה' : 'מדפדפים שוב מההתחלה';
-    appCard($('app'), g.title, true); build(); form(); show('m'); draw();
+    appCard($('app'), g.title, true); if (isMemorial(g.title)) $('bye').textContent = 'תמיד איתנו'; build(); form(); show('m'); draw();
   })();
 }
 </script>
