@@ -37,9 +37,6 @@ button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; } .row 
 .side.in { background:#efe8dc; }
 .side img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s; -webkit-user-drag:none; user-select:none; }
 .side img.on { opacity:1; }
-.side::after { content:''; position:absolute; inset:0; background:linear-gradient(270deg,#0000001f,#0000 7%); }
-.side.b::after { background:linear-gradient(90deg,#0000001f,#0000 7%); }
-.side.cov::after { background:none; }
 .side u { position:absolute; inset:0; background:#2a1a12; opacity:0; z-index:1; }
 #shade { position:absolute; inset:0; box-shadow:0 14px 30px #3a221038; }
 .nav { display:flex; justify-content:center; align-items:center; gap:22px; direction:rtl; color:var(--muted); }
@@ -54,12 +51,12 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
 .err { color:#a3122b !important; margin-top:14px !important; }
 [data-at] .v { display:none; }
 [data-at=closed] .v.closed, [data-at=open] .v.open, [data-at=end] .v.end { display:block; }
-[data-at=open] .v.open.nav { display:flex; }
+[data-at=open] .v.open.nav { display:flex; } #want2 { margin:16px auto 0; font-size:20px; }
 #ask { position:fixed; inset:0; background:var(--paper); display:none; overflow:auto; padding:0 28px 30px; text-align:center; }
 #ask.on { display:grid; align-content:center; justify-items:stretch; }
 #ask > * { width:100%; max-width:420px; margin-inline:auto; }
 #ask h2 { font:400 44px/1.08 Bellefair,serif; margin:0 0 8px; }
-#ask img { width:170px; height:auto; display:block; margin-bottom:20px; box-shadow:0 12px 26px #3a221033; }
+#ask img { width:170px; height:auto; display:block; margin-bottom:26px; box-shadow:-1px 1px #cfc2ac,-2px 2px #fbf6ec,-3px 3px #cfc2ac,-4px 4px #fbf6ec,-5px 5px #c9b9a2,-2px 16px 28px #2a180866; }
 #ask p { text-wrap:balance; color:var(--muted); margin:0 auto 14px; }
 .row { display:flex; justify-content:space-between; align-items:center; gap:14px; min-height:62px; border-bottom:1px solid var(--line); text-align:start; }
 .row > span:first-child { color:var(--muted); }
@@ -80,7 +77,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
    The page can be scrolled a little (nothing moves), because that is what makes Safari shrink its bars */
 @media (orientation:landscape) and (max-height:520px) {
   body { overflow:visible; min-height:calc(100lvh + 120px); }
-  main { position:sticky; top:0; min-height:0; grid-template-rows:1fr 1fr; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); } h1 { font-size:36px; } .hint, .quiet, #where, [data-at=open] header { display:none !important; }
+  #app { display:none; } main { position:sticky; top:0; min-height:0; grid-template-rows:1fr 1fr; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); } h1 { font-size:36px; } #want2, .hint, .quiet, #where, [data-at=open] header { display:none !important; }
   #stage { grid-area:1 / 1 / 3 / 2; margin:0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
   header, footer { grid-column:1; z-index:1; width:42%; margin-right:calc(8px + env(safe-area-inset-right)); padding:0 12px; } header { grid-row:1; align-self:end; padding-bottom:12px; } footer { grid-row:2; align-self:start; }
   .pill { min-height:48px; } .thin { margin-top:0; }
@@ -103,7 +100,9 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
     <div class="v closed"><button class="pill" id="go">פותחים את האלבום</button><p class="quiet" id="until"></p></div>
     <div class="v open nav"><button id="prev" aria-label="אחורה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="where" aria-live="polite"></span><button id="next" aria-label="קדימה"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <p class="v open hint">מסובבים את הטלפון, והאלבום גדל</p>
-    <div class="v end"><button class="pill" id="want"></button><button class="thin" id="again"><span></span></button></div>
+    <!-- also while looking: many stop before the last page -->
+    <button class="v open thin" id="want2"><span></span></button>
+    <div class="v end"><button class="pill" id="want"></button><button class="thin" id="again"><span></span></button><div id="app"></div></div>
   </footer>
 </main>
 <section id="film" aria-label="הסרטון"><video id="vid" playsinline preload="metadata"></video><button class="thin" id="skip"><span>ישר לאלבום</span></button></section>
@@ -127,10 +126,11 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
 <section id="bad" class="msg hide"><div><h1>האלבום לא כאן</h1><p>כדאי לבדוק את הקישור, או לבקש אותו שוב ממי ששלח.</p></div></section>
 <section id="shut" class="msg hide"><div><h1>הקישור נסגר</h1><p>אפשר לבקש ממי ששלח לך את האלבום לפתוח אותו שוב.</p></div></section>
 <section id="off" class="msg hide"><div><h1>לא הצלחנו לפתוח</h1><p>כדאי לבדוק שיש אינטרנט, ולרענן את הדף.</p></div></section>
+<script src="../app-card.js"></script>
+<script src="../open-book.js"></script>
 <script>
 {
   const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co', KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
-  const APP_URL = ''; // the app's page in the store: fill in once it is there
   const $ = id => document.getElementById(id), show = (id, on = true) => $(id).classList.toggle('hide', !on);
   async function rpc(name, body) {
     const r = await fetch(`${API}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -170,9 +170,10 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
     const K = g.tall || 1;
     const W = $('stage').clientWidth, H = $('stage').clientHeight, open = Math.min(1, pos, N - pos); // 0 closed, 1 open
     const low = sideways(); // the closed album stands beside the words
-    const flat = Math.min(low ? W : W - 16, H * (low ? 2 : 1.94) / K, 1500), shut = Math.min(low ? W : (W - 72) * 2, H * 1.72 / K, 1300), w = shut + (flat - shut) * open;
+    const flat = Math.min(W - boardRoom(W / 2) * 2 - (low ? 0 : 8), H * (low ? 1.86 : 1.84) / K, 1500), shut = Math.min(low ? W : (W - 72) * 2, H * 1.62 / K, 1300), w = shut + (flat - shut) * open;
     const b = $('book'), dx = pos < 1 ? (1 - pos) / 4 : pos > N - 1 ? -(pos - N + 1) / 4 : 0;
     b.style.width = w + 'px'; b.style.height = w / 2 * K + 'px'; b.style.transform = `translate(-50%,-50%) translateX(${dx * w - (low ? W * .27 * (1 - open) : 0)}px)`;
+    drawUnder(b, w / 2, pos, N);
     const lid = t => 50 * (1 - Math.max(0, -Math.cos(Math.PI * t))) + '%'; // the shadow grows with the cover
     $('shade').style.left = pos > N - 1 ? lid(N - pos) : 0; $('shade').style.right = pos < 1 ? lid(pos) : 0;
     leaves.forEach((l, i) => {
@@ -225,7 +226,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
   function form() {
     const mine = g.mine, final = mine && (mine.ordered || g.locked), sent = mine && (final || !editing), same = mine && mine.copies === n && mine.name === $('name').value.trim(), each = eachAt(g.others + n), next = (g.steps || []).find(x => x.from > g.others + n);
     $('want').textContent = !mine ? 'רוצה גם אלבום מודפס?' : mine.ordered ? 'האלבום שלך הוזמן' : g.locked && mine.each ? `להעביר: ${mine.each * mine.copies} ₪` : `ביקשת ${albums(mine.copies)}`;
-    show('f', !sent && !g.locked); show('edit', !!sent && !final); show('money', !!sent && !!mine.each);
+    $('want2').firstChild.textContent = $('want').textContent; show('f', !sent && !g.locked); show('edit', !!sent && !final); show('money', !!sent && !!mine.each);
     if (!mine && g.locked) { $('askT').textContent = 'הרשימה נסגרה'; $('askP').textContent = 'אפשר לדבר עם מי ששלח לך את האלבום.'; $('cost').textContent = ''; return; }
     if (final) {
       $('askT').textContent = mine.ordered ? 'האלבום הוזמן' : mine.gift ? 'הבקשה נשלחה' : 'המחיר נסגר'; $('askP').textContent = mine.gift ? `${albums(mine.copies)}, במתנה ממי ששלח לך.` : mine.each ? `${albums(mine.copies)}. להעביר למי ששלח לך:` : albums(mine.copies);
@@ -242,7 +243,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
   const qty = k => { n = Math.max(g.mine ? 0 : 1, Math.min(20, n + k)); form(); };
   $('plus').onclick = () => qty(1); $('minus').onclick = () => qty(-1); $('name').oninput = () => { tell(''); form(); };
   $('edit').onclick = () => { editing = true; form(); };
-  $('want').onclick = () => { $('askImg').src = url(0); editing = false; if (g.mine) n = g.mine.copies; tell(''); refresh(); form(); $('ask').classList.add('on'); $('x').focus({ preventScroll: true }); }; $('x').onclick = () => $('ask').classList.remove('on');
+  $('want2').onclick = () => $('want').click(); $('want').onclick = () => { $('askImg').src = url(0); editing = false; if (g.mine) n = g.mine.copies; tell(''); refresh(); form(); $('ask').classList.add('on'); $('x').focus({ preventScroll: true }); }; $('x').onclick = () => $('ask').classList.remove('on');
   $('f').onsubmit = async e => {
     e.preventDefault(); if (busy) return; const name = $('name').value.trim(); tell('');
     if (!name) { $('name').focus(); return tell('כותבים שם, כדי שיידעו למי האלבום.'); }
@@ -264,7 +265,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
     $('name').value = g.mine ? g.mine.name : keep('mb-name') || ''; n = g.mine ? g.mine.copies : 1;
     if (g.video) vid.src = `${API}/storage/v1/object/public/digital-pages/${g.video}#t=0.01`;
     $('go').textContent = g.video ? 'לסרטון, ואז לאלבום' : 'פותחים את האלבום'; $('again').firstChild.textContent = g.video ? 'לראות שוב מההתחלה' : 'מדפדפים שוב מההתחלה';
-    build(); form(); show('m'); draw();
+    appCard($('app'), g.title, true); build(); form(); show('m'); draw();
   })();
 }
 </script>

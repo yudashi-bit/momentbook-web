@@ -193,7 +193,7 @@ function done() {
     t.className = 'link'; t.textContent = `לשנות את ${m.title}`; t.onclick = () => { const { id, edit: key, ...rest } = m; r = { ...BLANK, ...rest }; editing = { id, edit: key }; edit(); };
     c.append(b, t); return c;
   }));
-  go('done');
+  appCard($('app'), ev.title); go('done');
 }
 
 async function start() {
