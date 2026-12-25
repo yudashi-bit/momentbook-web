@@ -57,7 +57,7 @@
   .lb img { max-width:100%; max-height:84vh; }
   .lb .x { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:16px; color:#fff; font-size:30px; background:none; border:0; }
   .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
-  .lb .hint button { background:none; border:0; font:inherit; color:inherit; text-decoration:underline; min-height:44px; padding:0 14px; }
+  .lb .more { left:auto; right:16px; }
   #tellAsk .note { margin:-6px 0 4px; font-size:15px; }
   .print { text-align:center; margin:28px 0 0; padding:18px; border:1px solid #d9ccba; border-radius:16px; }
   .print b { display:block; font-size:17px; margin-bottom:4px; }
@@ -192,20 +192,17 @@
   <button type="button" class="link" id="noName">בלי שם</button>
 </form></div>
 
-<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה<br><button type="button" id="tell">משהו בתמונה מפריע?</button></div></div>
+<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה</div><button type="button" class="x more" id="tell" aria-label="לבקש להסיר את התמונה">⋯</button></div>
 
 <div class="ask hide" id="tellAsk"><form>
-  <div id="tell1"><b>משהו בתמונה מפריע?</b>
-    <p class="note">מה שתבחרו יעבור למי שפתח את האירוע, בלי לומר ממי זה הגיע. אצלכם התמונה תיעלם מיד.</p>
-    <button type="button" class="btn ghost" data-why="bad">התמונה לא מכבדת</button>
-    <button type="button" class="btn ghost" data-why="me">אני או הילדים שלי בתמונה, ועדיף בלי</button>
-    <button type="button" class="btn ghost" id="mute">לא להציג לי תמונות מאותו אדם</button>
+  <div id="tell1"><b>להסיר את התמונה?</b>
+    <p class="note">נעביר את הבקשה למי שפתח את האירוע, בלי לומר ממי היא. אצלכם התמונה תיעלם כבר עכשיו.</p>
+    <button type="button" class="btn" id="tellGo">לבקש להסיר</button>
     <div class="err hide" id="tellErr" role="alert">לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.</div>
     <button type="button" class="link" data-end>ביטול</button></div>
-  <div id="tell2" class="hide"><b id="tellDone"></b>
-    <p class="note" id="tellNote"></p>
-    <button type="button" class="btn" data-end>סיום</button>
-    <button type="button" class="link" id="mute2">לא להציג לי גם תמונות אחרות מאותו אדם</button></div>
+  <div id="tell2" class="hide"><b>הבקשה נשלחה</b>
+    <p class="note">מי שפתח את האירוע יחליט אם להסיר את התמונה גם לכולם.</p>
+    <button type="button" class="btn" data-end>סיום</button></div>
 </form></div>
 
 <script>
@@ -294,7 +291,7 @@ const rememberMine = id => { try { localStorage.setItem(mineKey(), JSON.stringif
 let group = false;
 async function load() {
   const [all, loved, unseen] = await Promise.all([rpc('event_photos_list', { p_code: ev.code }), rpc('event_hearts', { p_code: ev.code, p_guest: guest }).catch(() => null), rpc('photos_unseen', { p_code: ev.code, p_guest: guest }).catch(() => [])]);
-  const out = new Set(unseen), rows = all.filter(p => !out.has(p.id)); // what this guest reported or hid
+  const out = new Set(unseen), rows = all.filter(p => !out.has(p.id)); // what this guest asked to take out
   const hearts = new Map((loved || []).map(h => [h.photo_id, h])), ids = myIds();
   const mine = loved && !ev.closed ? rows.filter(p => ids.has(p.id)).reverse() : [], rest = mine.length ? rows.filter(p => !ids.has(p.id)) : rows;
   const chosen = new Set(mine.filter(p => hearts.get(p.id)?.mine).map(p => p.id));
@@ -316,24 +313,16 @@ async function load() {
   $('myGrid').replaceChildren(...mine.map(p => cell(p, (id, on) => { on ? chosen.add(id) : chosen.delete(id); say(); })));
   $('grid').replaceChildren(...rest.map(p => cell(p)));
 }
-// reporting a photo, or hiding whoever sent it: it leaves this browser at once, and the organiser finds the report in the app
+// asking to take a photo out: it leaves this browser at once, and the organiser finds the request in the app
 let shown = null;
-const tellStep = done => { show($('tell1'), !done); show($('tell2'), !!done); show($('tellErr'), false); if (done) [$('tellDone').textContent, $('tellNote').textContent] = done; };
-$('tell').onclick = e => { e.stopPropagation(); tellStep(); show($('tellAsk')); };
+const tellStep = done => { show($('tell1'), !done); show($('tell2'), done); show($('tellErr'), false); };
+$('tell').onclick = e => { e.stopPropagation(); tellStep(false); show($('tellAsk')); };
 document.querySelectorAll('#tellAsk [data-end]').forEach(b => b.onclick = () => show($('tellAsk'), false));
-const tellBy = async f => {
-  const on = [...document.querySelectorAll('#tellAsk .btn, #mute2')]; on.forEach(b => b.disabled = true);
-  try { await f(); $('lb').classList.remove('on'); load().catch(console.log); } catch (e) { console.log(e); tellStep(); show($('tellErr')); }
-  on.forEach(b => b.disabled = false);
+$('tellGo').onclick = async () => {
+  $('tellGo').disabled = true;
+  try { await rpc('report_photo', { p_code: ev.code, p_photo: shown, p_guest: guest }); tellStep(true); $('lb').classList.remove('on'); load().catch(console.log); } catch (e) { console.log(e); show($('tellErr')); }
+  $('tellGo').disabled = false;
 };
-document.querySelectorAll('#tellAsk [data-why]').forEach(b => b.onclick = () => tellBy(async () => {
-  await rpc('report_photo', { p_code: ev.code, p_photo: shown, p_guest: guest, p_why: b.dataset.why });
-  show($('mute2')); tellStep(['תודה שסיפרתם', 'מעכשיו התמונה לא תופיע אצלכם. מי שפתח את האירוע יראה את הבקשה ויחליט אם להשאיר אותה באלבום.']);
-}));
-$('mute').onclick = $('mute2').onclick = () => tellBy(async () => {
-  const ok = await rpc('mute_sender', { p_code: ev.code, p_photo: shown, p_guest: guest });
-  show($('mute2'), false); tellStep(ok ? ['סידרנו את זה', 'תמונות מאותו אדם לא יופיעו אצלכם יותר. אצל כל האחרים האלבום נשאר כמו שהיה.'] : ['לא הצלחנו למצוא מי שלח', 'אפשר לבחור מה מפריע בתמונה עצמה, והיא תיעלם אצלכם.']);
-});
 $('refresh').onclick = e => { e.preventDefault(); load(); };
 $('lbx').onclick = () => $('lb').classList.remove('on');
 $('lb').onclick = e => { if (e.target === $('lb')) $('lb').classList.remove('on'); };
