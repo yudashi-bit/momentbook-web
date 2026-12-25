@@ -94,7 +94,7 @@
     <p class="sub">הקלידו את הקוד שקיבלתם מהמארגנים</p>
     <div class="card">
       <label for="code">קוד האירוע</label>
-      <input id="code" type="text" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="למשל K7PQ2X" dir="ltr" style="text-align:center;letter-spacing:4px">
+      <input id="code" type="text" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="12" dir="ltr" style="text-align:center;letter-spacing:2px">
       <div style="height:12px"></div>
       <button class="btn" id="go">כניסה</button>
       <div id="askErr" class="err hide"></div>
@@ -246,7 +246,7 @@ async function start() {
 }
 $('go').onclick = () => {
   const c = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.length !== 6) { $('askErr').textContent = 'הקוד הוא 6 אותיות ומספרים.'; show($('askErr')); return; }
+  if (c.length < 6) { $('askErr').textContent = 'הקוד קצר מדי. כדאי לפתוח שוב את הקישור שקיבלתם.'; show($('askErr')); return; }
   location.search = '?c=' + c;
 };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });

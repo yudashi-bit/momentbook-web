@@ -376,7 +376,7 @@ function done() {
 const old = x => (x && !x.photos && x.path ? { ...x, photos: [{ path: x.path, w: x.w || 1, h: x.h || 1, at: null }] } : x);
 async function start() {
   go('load');
-  if (code.length !== 6) return go('bad');
+  if (code.length < 6) return go('bad');
   let e;
   try { [e] = await rpc('join_event', { p_code: code }); }
   catch { $('badT').textContent = 'אין חיבור כרגע'; $('badP').textContent = 'כדאי לבדוק את האינטרנט ולנסות שוב.'; show($('retry')); return go('bad'); }
