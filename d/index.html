@@ -25,6 +25,7 @@ header p { margin:0 0 8px; color:var(--muted); }
 button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
 button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; } .row input { outline:none; } .row:focus-within { border-color:var(--ink); }
 .pill { display:block; width:100%; max-width:420px; min-height:58px; margin:0 auto; border-radius:30px; background:var(--ink); color:#fffaf0; font-size:20px; font-weight:500; }
+.pill.line { display:flex; align-items:center; justify-content:center; background:none; border:1.3px solid var(--ink); color:var(--ink); text-decoration:none; margin-top:12px; }
 .thin { min-height:44px; margin-top:8px; padding:0 4px; color:inherit; text-decoration:none; } a.thin { display:block; padding-top:10px; }
 .thin span { border-bottom:1px solid #cdb994; padding-bottom:3px; }
 /* the album: every leaf turns around the middle, from left to right, like a Hebrew book */
@@ -121,7 +122,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
     <p class="err hide" id="err" role="alert"></p>
     <button class="pill" id="send" style="margin-top:26px"></button>
   </form>
-  <a class="thin hide" id="own"><span>להכין אלבום משלי</span></a>
+  <a class="pill line hide" id="own">רוצה לעצב אלבום משלך?</a>
 </section>
 <section id="bad" class="msg hide"><div><h1>האלבום לא כאן</h1><p>כדאי לבדוק את הקישור, או לבקש אותו שוב ממי ששלח.</p></div></section>
 <section id="shut" class="msg hide"><div><h1>הקישור נסגר</h1><p>אפשר לבקש ממי ששלח לך את האלבום לפתוח אותו שוב.</p></div></section>
