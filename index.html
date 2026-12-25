@@ -125,10 +125,10 @@
     <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
 
     <div class="print hide" id="orderBox">
-      <b>רוצים אלבום מודפס מהאירוע? 📖</b>
-      <span class="note">אנחנו מעצבים אלבום מהתמונות של האירוע, מדפיסים בכריכה קשה ושולחים עד הבית.</span>
+      <b>האירוע הזה, על המדף שלכם</b>
+      <span class="note">אלבום מודפס בכריכה קשה, עם התמונות של כולם. מגיע עד הבית.</span>
       <div style="height:12px"></div>
-      <button class="btn" id="orderOpen">להזמנת אלבום</button>
+      <button class="btn" id="orderOpen">אני רוצה אלבום</button>
     </div>
 
     <div class="card hide" id="orderForm">
@@ -160,8 +160,8 @@
       <div class="note">ניצור איתך קשר בקרוב לאישור ולתשלום.</div>
     </div>
     <div class="card hide" id="appPromo" style="background:#fff8e1;margin-top:18px">
-      <b style="font-size:18px">ואם יש לכם אלפי תמונות בגלריה? ✨</b>
-      <div style="font-size:15px;margin:6px 0 12px;color:var(--muted)">MomentBook מכינה לבד אלבומים מהחגים, מימי ההולדת ומהטיולים שלכם, ומנקה כפולות ותמונות מטושטשות. הכול בתוך הטלפון.</div>
+      <b style="font-size:18px">גם בטלפון שלכם מחכה אלבום</b>
+      <div style="font-size:15px;margin:6px 0 12px;color:var(--muted)">האפליקציה בוחרת את התמונות היפות מהטיולים ומהחגים, ומסדרת אותן בדפים. התמונות נשארות בטלפון.</div>
       <a class="btn" id="appLink" style="text-decoration:none">להורדת האפליקציה</a>
       <div class="note hide" id="appSoon">האפליקציה תגיע ל-App Store בקרוב.</div>
     </div>
@@ -284,7 +284,7 @@ async function load() {
   const say = () => { $('picked').textContent = chosen.size ? `נבחרו לאלבום ${chosen.size} מתוך ${mine.length}` : 'סמנו בלב את מה שייכנס לאלבום'; };
   say(); show($('mine'), mine.length);
   if (ev.closed && !rows.length) $('shut').textContent = 'המארגנים סגרו את האירוע להעלאות.';
-  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'עוד אין תמונות. תהיו הראשונים! 🎉'; show($('empty'), !rest.length);
+  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'התמונה הראשונה יכולה להיות שלכם.'; show($('empty'), !rest.length);
   // at first only the camera and the gallery; the printed album is offered once there is something to print (user, 2026-12-24)
   show($('appPromo'), rows.length); show($('orderBox'), rows.length && !group && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
   const cell = (p, onMine) => {
