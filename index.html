@@ -40,6 +40,7 @@
   @media (min-width:560px){ .grid { grid-template-columns:repeat(4,1fr); } }
   .grid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:3px; background:#efe6d9; }
   .count { font-weight:700; margin:22px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  #count { font-family:Bellefair,Heebo,serif; font-weight:400; font-size:28px; line-height:1.1; }
   .count a { font-weight:500; color:var(--muted); text-decoration:none; font-size:15px; }
   .progress { height:8px; background:#eadfce; border-radius:99px; overflow:hidden; margin-top:10px; }
   .progress i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
@@ -119,7 +120,7 @@
       <div class="grid" id="myGrid"></div>
     </div>
 
-    <div class="count"><span id="count"></span><a href="#" id="refresh">רענון</a></div>
+    <div class="count"><span id="count">התמונות של כולם</span><a href="#" id="refresh">רענון</a></div>
     <div class="grid" id="grid"></div>
     <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
 
@@ -282,9 +283,8 @@ async function load() {
   const chosen = new Set(mine.filter(p => hearts.get(p.id)?.mine).map(p => p.id));
   const say = () => { $('picked').textContent = chosen.size ? `נבחרו לאלבום ${chosen.size} מתוך ${mine.length}` : 'סמנו בלב את מה שייכנס לאלבום'; };
   say(); show($('mine'), mine.length);
-  $('count').textContent = !rest.length ? '' : mine.length ? 'התמונות של כולם' : `${rows.length} תמונות`;
   if (ev.closed && !rows.length) $('shut').textContent = 'המארגנים סגרו את האירוע להעלאות.';
-  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : 'עוד אין תמונות. תהיו הראשונים! 🎉'; show($('empty'), !rows.length);
+  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'עוד אין תמונות. תהיו הראשונים! 🎉'; show($('empty'), !rest.length);
   // at first only the camera and the gallery; the printed album is offered once there is something to print (user, 2026-12-24)
   show($('appPromo'), rows.length); show($('orderBox'), rows.length && !group && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
   const cell = (p, onMine) => {
