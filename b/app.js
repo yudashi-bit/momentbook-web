@@ -369,7 +369,7 @@ function done() {
     t.onclick = () => { const { id, edit: key, ...rest } = m; g = { ...BLANK, ...rest }; editing = { id, edit: key }; edit(); };
     c.append(row, t); return c;
   }));
-  go('done');
+  appCard($('app'), ev.title); go('done');
 }
 
 // greetings kept on this phone by the page before the design tools
