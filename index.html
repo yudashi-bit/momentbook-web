@@ -57,6 +57,8 @@
   .lb img { max-width:100%; max-height:84vh; }
   .lb .x { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:16px; color:#fff; font-size:30px; background:none; border:0; }
   .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
+  .lb .hint button { background:none; border:0; font:inherit; color:inherit; text-decoration:underline; min-height:44px; padding:0 14px; }
+  #tellAsk .note { margin:-6px 0 4px; font-size:15px; }
   .print { text-align:center; margin:28px 0 0; padding:18px; border:1px solid #d9ccba; border-radius:16px; }
   .print b { display:block; font-size:17px; margin-bottom:4px; }
   .done { display:block; text-align:center; text-decoration:none; color:#fff; background:var(--red); border-radius:22px; padding:16px; margin:4px 0 18px; }
@@ -190,7 +192,21 @@
   <button type="button" class="link" id="noName">בלי שם</button>
 </form></div>
 
-<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה</div></div>
+<div class="lb" id="lb"><button class="x" id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><div class="hint">לחיצה ארוכה על התמונה כדי לשמור אותה<br><button type="button" id="tell">דיווח על התמונה</button></div></div>
+
+<div class="ask hide" id="tellAsk"><form>
+  <div id="tell1"><b>מה הבעיה בתמונה?</b>
+    <p class="note">מי שפתח את האירוע יקבל את הדיווח, בלי השם שלך.</p>
+    <button type="button" class="btn ghost" data-why="bad">התמונה פוגעת</button>
+    <button type="button" class="btn ghost" data-why="me">אני או הילד שלי בתמונה</button>
+    <button type="button" class="btn ghost" id="mute">להסתיר אצלי את מי ששלח</button>
+    <div class="err hide" id="tellErr" role="alert">לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.</div>
+    <button type="button" class="link" data-end>ביטול</button></div>
+  <div id="tell2" class="hide"><b id="tellDone"></b>
+    <p class="note" id="tellNote"></p>
+    <button type="button" class="btn" data-end>סיום</button>
+    <button type="button" class="link" id="mute2">להסתיר אצלי גם את שאר התמונות ממי ששלח</button></div>
+</form></div>
 
 <script>
 // App Store link: fill in once the app is published (leave empty until then).
@@ -206,7 +222,7 @@ const show = (el, on = true) => el.classList.toggle('hide', !on);
 
 async function rpc(name, body) {
   const r = await fetch(`${API}/rest/v1/rpc/${name}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(name + ' ' + r.status);
+  if (!r.ok) throw new Error(name + ' ' + r.status + ' ' + await r.text());
   return r.json();
 }
 
@@ -277,7 +293,8 @@ const rememberMine = id => { try { localStorage.setItem(mineKey(), JSON.stringif
 // the organiser opened the finished album to the guests: they look through it and join one order there, instead of each ordering alone
 let group = false;
 async function load() {
-  const [rows, loved] = await Promise.all([rpc('event_photos_list', { p_code: ev.code }), rpc('event_hearts', { p_code: ev.code, p_guest: guest }).catch(() => null)]);
+  const [all, loved, unseen] = await Promise.all([rpc('event_photos_list', { p_code: ev.code }), rpc('event_hearts', { p_code: ev.code, p_guest: guest }).catch(() => null), rpc('photos_unseen', { p_code: ev.code, p_guest: guest }).catch(() => [])]);
+  const out = new Set(unseen), rows = all.filter(p => !out.has(p.id)); // what this guest reported or hid
   const hearts = new Map((loved || []).map(h => [h.photo_id, h])), ids = myIds();
   const mine = loved && !ev.closed ? rows.filter(p => ids.has(p.id)).reverse() : [], rest = mine.length ? rows.filter(p => !ids.has(p.id)) : rows;
   const chosen = new Set(mine.filter(p => hearts.get(p.id)?.mine).map(p => p.id));
@@ -291,7 +308,7 @@ async function load() {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
     const img = new Image(); img.loading = 'lazy'; img.onerror = () => { img.onerror = null; img.src = url; };
     img.src = `${API}/storage/v1/object/public/event-photos/${smallOf(p.path)}`; img.alt = p.uploader ? 'צולם על ידי ' + p.uploader : '';
-    img.onclick = () => { $('lbimg').src = url; $('lb').classList.add('on'); };
+    img.onclick = () => { $('lbimg').src = url; shown = p.id; show($('tell'), !ids.has(p.id)); $('lb').classList.add('on'); };
     const d = document.createElement('div'); d.className = 'cell'; d.appendChild(img);
     if (loved) d.appendChild(heartButton(p, hearts.get(p.id), onMine));
     return d;
@@ -299,6 +316,24 @@ async function load() {
   $('myGrid').replaceChildren(...mine.map(p => cell(p, (id, on) => { on ? chosen.add(id) : chosen.delete(id); say(); })));
   $('grid').replaceChildren(...rest.map(p => cell(p)));
 }
+// reporting a photo, or hiding whoever sent it: it leaves this browser at once, and the organiser finds the report in the app
+let shown = null;
+const tellStep = done => { show($('tell1'), !done); show($('tell2'), !!done); show($('tellErr'), false); if (done) [$('tellDone').textContent, $('tellNote').textContent] = done; };
+$('tell').onclick = e => { e.stopPropagation(); tellStep(); show($('tellAsk')); };
+document.querySelectorAll('#tellAsk [data-end]').forEach(b => b.onclick = () => show($('tellAsk'), false));
+const tellBy = async f => {
+  const on = [...document.querySelectorAll('#tellAsk .btn, #mute2')]; on.forEach(b => b.disabled = true);
+  try { await f(); $('lb').classList.remove('on'); load().catch(console.log); } catch (e) { console.log(e); tellStep(); show($('tellErr')); }
+  on.forEach(b => b.disabled = false);
+};
+document.querySelectorAll('#tellAsk [data-why]').forEach(b => b.onclick = () => tellBy(async () => {
+  await rpc('report_photo', { p_code: ev.code, p_photo: shown, p_guest: guest, p_why: b.dataset.why });
+  show($('mute2')); tellStep(['תודה, הדיווח נשלח', 'התמונה לא תופיע אצלך יותר. מי שפתח את האירוע יחליט אם להוריד אותה לכולם.']);
+}));
+$('mute').onclick = $('mute2').onclick = () => tellBy(async () => {
+  const ok = await rpc('mute_sender', { p_code: ev.code, p_photo: shown, p_guest: guest });
+  show($('mute2'), false); tellStep(ok ? ['התמונות הוסתרו', 'לא תראו יותר תמונות ממי ששלח את התמונה הזאת. אצל האחרים לא השתנה דבר.'] : ['לא ידוע מי שלח', 'אפשר לדווח על התמונה עצמה, והיא תיעלם אצלך.']);
+});
 $('refresh').onclick = e => { e.preventDefault(); load(); };
 $('lbx').onclick = () => $('lb').classList.remove('on');
 $('lb').onclick = e => { if (e.target === $('lb')) $('lb').classList.remove('on'); };
@@ -323,16 +358,17 @@ const uploadFiles = files => line = line.then(() => sendAll(files)).catch(consol
 async function sendAll(files) {
   if (!files.length) return;
   show($('upOk'), false); show($('upErr'), false); show($('upState'));
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, blocked = false;
   for (let i = 0; i < files.length; i++) {
     $('upText').textContent = `מעלה ${i + 1} מתוך ${files.length}…`;
     $('bar').style.width = (100 * i / files.length) + '%';
-    try { await uploadOne(files[i]); ok++; } catch (e) { console.log(e); fail++; }
+    try { await uploadOne(files[i]); ok++; } catch (e) { console.log(e); if (/"blocked"/.test(e.message)) { blocked = true; break; } fail++; }
   }
   $('bar').style.width = '100%';
   show($('upState'), false);
   if (ok) { $('upOk').textContent = ok === 1 ? 'התמונה עלתה, תודה! 🤍' : `${ok} תמונות עלו, תודה! 🤍`; show($('upOk')); }
-  if (fail) { $('upErr').textContent = `${fail} תמונות לא עלו. כדאי לבדוק את האינטרנט ולנסות שוב.`; show($('upErr')); }
+  if (blocked) { $('upErr').textContent = 'אי אפשר להוסיף תמונות מהטלפון הזה. אפשר לפנות למי שפתח את האירוע.'; show($('upErr')); }
+  else if (fail) { $('upErr').textContent = `${fail} תמונות לא עלו. כדאי לבדוק את האינטרנט ולנסות שוב.`; show($('upErr')); }
   load();
 }
 
@@ -355,7 +391,7 @@ async function uploadOne(file) {
   await send(smallOf(path), small.blob).catch(() => {}); // the grid falls back to the full photo without it
   const r = await send(path, blob);
   if (!r.ok) throw new Error('upload ' + r.status);
-  rememberMine(await rpc('add_event_photo', { p_code: ev.code, p_path: path, p_uploader: await who, p_w: w, p_h: h, p_taken: taken }));
+  rememberMine(await rpc('add_event_photo', { p_code: ev.code, p_path: path, p_uploader: await who, p_w: w, p_h: h, p_taken: taken, p_guest: guest }));
 }
 
 /** Reads DateTimeOriginal from a JPEG's EXIF, so the album keeps photos in the order they were taken. */
