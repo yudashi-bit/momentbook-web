@@ -13,22 +13,21 @@
   :root { --ink:#2a1a12; --muted:#75685d; --paper:#fbf7f0; --line:#e6dccd; --red:#b3122e; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:var(--paper); font-size:18px; }
-  .wrap { max-width:560px; margin:0 auto; padding:18px 0 calc(116px + env(safe-area-inset-bottom)); }
+  .wrap { overflow-x:clip; max-width:560px; margin:0 auto; padding:18px 0 calc(116px + env(safe-area-inset-bottom)); }
   .brand { font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:22px; text-align:center; direction:ltr; }
   .brand i { font-style:normal; color:var(--red); }
   h1 { font-family:Bellefair,Heebo,serif; font-size:40px; line-height:1.1; font-weight:400; margin:12px 18px 14px; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
   .hide { display:none !important; }
   button { font:inherit; color:inherit; cursor:pointer; }
-  /* the open album: one spread at a time, turned with a finger like a Hebrew book */
-  .book { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:8px 0 24px; }
-  .book::-webkit-scrollbar { display:none; }
-  .spread { flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; justify-content:center; padding:0 16px; }
-  .spread > div { display:flex; width:100%; aspect-ratio:2; position:relative; filter:drop-shadow(0 5px 10px rgba(80,48,15,.26)); }
-  .spread.one > div { width:62%; aspect-ratio:auto; }
-  .pg { flex:1; aspect-ratio:1; background:#fff; border:0; padding:0; display:block; position:relative; overflow:hidden; }
-  .pg img { width:100%; height:100%; display:block; object-fit:cover; }
-  .pg.in { background:#efebe5; }
-  .spread:not(.one) > div::after { content:''; position:absolute; top:0; bottom:0; left:50%; width:1px; background:rgba(0,0,0,.15); }
+  /* the album: every leaf turns around the middle, from left to right, like a Hebrew book (the same turn as in ../d and in the app) */
+  #stage { position:relative; width:100%; height:min(62vw,350px); perspective:1700px; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; margin:8px 0 20px; }
+  #book { position:absolute; left:50%; top:50%; transform-style:preserve-3d; direction:ltr; }
+  .leaf { position:absolute; left:0; top:0; width:50%; height:100%; transform-origin:100% 50%; transform-style:preserve-3d; will-change:transform; }
+  .side { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#efebe5; box-shadow:0 0 0 .5px #0000001a; overflow:hidden; }
+  .side.b { transform:rotateY(180deg); }
+  .side img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; -webkit-user-drag:none; -webkit-touch-callout:none; }
+  .side u { position:absolute; inset:0; background:#2a1a12; opacity:0; z-index:1; }
+  #shade { position:absolute; inset:0; box-shadow:0 6px 18px rgba(80,48,15,.28); }
   .turn { display:flex; justify-content:center; align-items:center; gap:20px; margin-top:-8px; font-size:16px; color:var(--muted); }
   .turn button { width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:24px; line-height:1; }
   .turn button:disabled { opacity:.3; }
@@ -63,7 +62,7 @@
   <div class="brand">Moment<i>Book</i></div>
   <main id="ev" class="hide">
     <h1 id="title"></h1>
-    <div class="book" id="book" tabindex="0" aria-label="האלבום"></div>
+    <div id="stage" tabindex="0" aria-label="האלבום"><div id="book"><div id="shade"></div></div></div>
     <div class="turn"><button id="back" aria-label="עמוד קודם">›</button><span id="where" aria-live="polite"></span><button id="fwd" aria-label="עמוד הבא">‹</button></div>
     <div class="card"><b id="total"></b><div class="next" id="next"></div><div class="steps hide" id="steps"></div></div>
     <form id="join">
@@ -102,26 +101,59 @@ const dayOf = iso => { const [y, m, d] = iso.split('-').map(Number); return new 
 let g = null, n = 1, touched = false, shown = '';
 
 /* the album: the cover, page 1 facing the inside of the cover, then two pages at a time (the right one first), and the back cover */
-let spreads = [], at = 0;
+let N = 0, last = 0, leaves = [], sheets = [], pos = 0, goal = 0, raf = 0; // pos: how many leaves have turned, a fraction while one is turning
+const url = k => `${API}/storage/v1/object/public/album-pages/${g.pages[k]}`, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, st = $('stage');
+const side = (k, c) => {
+  const d = document.createElement('div'); d.className = 'side ' + c; d.append(document.createElement('u'));
+  if (k !== null) { const i = new Image(); i.alt = k === 0 ? 'הכריכה' : k === last ? 'הכריכה מאחור' : `עמוד ${k}`; i.draggable = false; i.dataset.k = k; d.append(i); }
+  return d;
+};
 function drawBook() {
   const key = g.pages.join(); if (key === shown) return; shown = key;
-  const last = g.pages.length - 1, page = k => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pg'; b.setAttribute('aria-label', k === 0 ? 'הכריכה' : k === last ? 'הכריכה מאחור' : `עמוד ${k}`);
-    const i = new Image(); i.alt = ''; i.loading = k < 4 ? 'eager' : 'lazy'; i.src = `${API}/storage/v1/object/public/album-pages/${g.pages[k]}`; b.append(i);
-    b.onclick = () => { $('bigImg').src = i.src; show('big'); $('bigX').focus(); }; return b; };
-  const blank = () => { const d = document.createElement('div'); d.className = 'pg in'; return d; };
-  spreads = [{ name: 'הכריכה', els: [page(0)] }];
-  if (last > 1) spreads.push({ name: 'עמוד 1', els: [blank(), page(1)] });
-  for (let k = 2; k < last; k += 2) spreads.push(k + 1 < last ? { name: `עמודים ${k}-${k + 1}`, els: [page(k), page(k + 1)] } : { name: `עמוד ${k}`, els: [page(k), blank()] });
-  spreads.push({ name: 'הכריכה מאחור', els: [page(last)] });
-  $('book').replaceChildren(...spreads.map(s => { const o = document.createElement('div'), d = document.createElement('div'); o.className = 'spread' + (s.els.length === 1 ? ' one' : ''); d.append(...s.els); o.append(d); return o; }));
-  at = 0; where();
+  // each leaf: what is seen before it turns, and what is seen after
+  last = g.pages.length - 1; sheets = [[0, null]]; for (let k = 1; k < last; k += 2) sheets.push([k, k + 1 < last ? k + 1 : last]); if (last % 2) sheets.push([null, last]);
+  N = sheets.length; leaves.forEach(l => l.remove());
+  leaves = sheets.map(([a, b]) => { const l = document.createElement('div'); l.className = 'leaf'; l.append(side(a, 'a'), side(b, 'b')); $('book').append(l); return l; });
+  cancelAnimationFrame(raf); pos = goal = 0; place();
 }
-const where = () => { $('where').textContent = spreads[at].name; $('back').disabled = !at; $('fwd').disabled = at === spreads.length - 1; };
-const turn = k => { const to = Math.max(0, Math.min(spreads.length - 1, at + k)); $('book').children[to].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); };
-$('book').onscroll = () => { const k = Math.round(Math.abs($('book').scrollLeft) / $('book').clientWidth); if (k !== at && spreads[k]) { at = k; where(); } };
-$('fwd').onclick = () => turn(1); $('back').onclick = () => turn(-1);
-$('book').onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? 1 : -1); } };
+function place() {
+  if (!N) return;
+  const W = st.clientWidth, H = st.clientHeight, open = Math.max(0, Math.min(1, pos, N - pos)), flat = W - 32, shut = (H - 6) * 2, w = shut + (flat - shut) * open;
+  const b = $('book'), dx = pos < 1 ? (1 - pos) / 4 : pos > N - 1 ? -(pos - N + 1) / 4 : 0;
+  b.style.width = w + 'px'; b.style.height = w / 2 + 'px'; b.style.transform = `translate(-50%,-50%) translateX(${dx * w}px)`;
+  const lid = t => 50 * (1 - Math.max(0, -Math.cos(Math.PI * t))) + '%'; // the shadow grows with the cover
+  $('shade').style.left = pos > N - 1 ? lid(N - pos) : 0; $('shade').style.right = pos < 1 ? lid(pos) : 0;
+  leaves.forEach((l, i) => {
+    const t = Math.max(0, Math.min(1, pos - i)), far = Math.abs(i + .5 - pos);
+    if (far < 3.6) l.querySelectorAll('img:not([src])').forEach(m => { m.src = url(m.dataset.k); }); // a picture is asked for only when its page is near
+    l.style.visibility = far < 2.1 ? '' : 'hidden'; if (far >= 2.1) return;
+    l.style.transform = `rotateY(${t * 180}deg)`; l.style.zIndex = t > 0 && t < 1 ? 50 : t ? i + 1 : N - i;
+    l.children[0].firstChild.style.opacity = t < .5 ? t * .5 : 0; l.children[1].firstChild.style.opacity = t > .5 ? (1 - t) * .5 : 0;
+  });
+  const k = Math.round(pos), name = k === 0 ? 'הכריכה' : k === N ? 'הכריכה מאחור' : k === 1 ? 'עמוד 1' : 2 * k - 1 < last ? `עמודים ${2 * k - 2}-${2 * k - 1}` : `עמוד ${2 * k - 2}`;
+  if ($('where').textContent !== name) $('where').textContent = name; $('back').disabled = !k; $('fwd').disabled = k === N;
+}
+const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+function go(to) {
+  goal = Math.max(0, Math.min(N, to)); cancelAnimationFrame(raf); if (calm) { pos = goal; return place(); }
+  const t0 = performance.now(), a = pos, ms = Math.min(1500, 260 + 620 * Math.abs(goal - a));
+  const step = now => { const t = Math.min(1, Math.max(0, (now - t0) / ms)); pos = a + (goal - a) * ease(t); place(); if (t < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step);
+}
+// a finger moves the leaf itself; letting go finishes the turn or lets it fall back; a short tap shows the page large
+let d = null, dragged = false;
+st.addEventListener('pointerdown', e => { if (e.isPrimary && N) { dragged = pos !== Math.round(pos); cancelAnimationFrame(raf); d = { x: e.clientX, pos, base: Math.round(pos), moved: false, t: performance.now() }; } });
+addEventListener('pointermove', e => { if (!d || !e.isPrimary) return; const x = e.clientX - d.x; if (Math.abs(x) > 6) d.moved = dragged = true; if (d.moved) { pos = Math.max(0, Math.min(N, Math.max(d.base - 1, Math.min(d.base + 1, d.pos + x / (st.clientWidth * .7))))); place(); } });
+const up = e => { if (!d || !e.isPrimary) return; const x = e.clientX - d.x, quick = performance.now() - d.t < 350, was = d; d = null;
+  if (e.type === 'pointercancel' || (!was.moved && was.pos !== was.base)) return go(was.base);
+  if (!was.moved) return;
+  const far = pos - was.base; go(was.base + (Math.abs(far) > .25 || (quick && Math.abs(x) > 24) ? Math.sign(x) : 0)); };
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+// on the click, which comes after the finger is lifted: shown any sooner, the large page would get that click and close
+st.onclick = e => { if (dragged || pos !== Math.round(pos)) return; const r = $('book').getBoundingClientRect(), left = pos === 0 || (pos < N && e.clientX < r.left + r.width / 2), k = left ? sheets[pos][0] : sheets[pos - 1][1];
+  if (k !== null) { $('bigImg').src = url(k); show('big'); $('bigX').focus(); } };
+$('fwd').onclick = () => go(Math.round(goal) + 1); $('back').onclick = () => go(Math.round(goal) - 1);
+st.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(goal) + (e.key === 'ArrowLeft' ? 1 : -1)); } };
+const ro = new ResizeObserver(place); ro.observe(st);
 const shut = () => show('big', false); $('bigX').onclick = shut; $('big').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 
 function draw() {
