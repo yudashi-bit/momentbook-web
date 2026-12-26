@@ -1,6 +1,6 @@
 /**
  * The invitation to the app, for all the guests' pages: what brings the next customer (user, 2026-12-25).
- * The big card stands on the event page and after a greeting or a recipe was sent; a smaller one after the last page of a family's album,
+ * The big card stands on the event page and after a greeting or a recipe was sent; a smaller one after the last page of a family's album and on the group order page once someone has ordered,
  * never between its pages, so it isn't an advertisement inside someone's memories. At a memorial there is neither.
  */
 const APP_URL = ''; // the app's page in the store: fill in once it is there. Until then nothing is shown (user, 2026-12-25: no "coming soon")
