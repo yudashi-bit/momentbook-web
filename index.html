@@ -12,7 +12,7 @@
   :root { --accent:#2a1a12; --ink:#2a1a12; --muted:#75685d; --paper:#fbf7f0; --sky:#f3ebdf; --line:#e6dccd; --red:#b3122e; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:var(--paper); }
-  .wrap { max-width:720px; margin:0 auto; padding:20px 16px calc(110px + env(safe-area-inset-bottom)); }
+  .wrap { max-width:720px; margin:0 auto; padding:20px 16px calc(186px + env(safe-area-inset-bottom)); }
   header { text-align:center; padding:6px 0 0; }
   .brand { font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:22px; line-height:1.3; color:var(--ink); direction:ltr; }
   .brand i { font-style:normal; color:var(--red); }
@@ -48,6 +48,13 @@
   .ok { color:#1d7a46; font-weight:700; text-align:center; margin-top:10px; }
   .err { color:var(--red); text-align:center; margin-top:10px; }
   .empty { text-align:center; color:var(--muted); padding:28px 10px; }
+  /* before the first photo: an empty album, waiting (user, 2026-12-25: the page must not be empty) */
+  .empty.blank { position:relative; padding:0; aspect-ratio:815/780; border-radius:18px; background:url(blank-album.jpg) center/cover; color:var(--ink); container-type:inline-size; }
+  .empty.blank span { position:absolute; left:8%; width:54%; top:57%; font-family:Bellefair,Heebo,serif; font-size:9.2cqw; line-height:1.15; transform:rotate(-7deg); white-space:pre-line; }
+  /* the printed album: a cover with a photo of this very event */
+  .cover { position:relative; width:250px; height:250px; margin:0 auto; background:linear-gradient(270deg,#d9ccb8 0,#efe5d5 4%,#e2d6c4 6%,#f1e8da 9%,#eee4d5 100%); border-radius:5px 2px 2px 5px; box-shadow:-5px 0 0 -1px #fffdf8,-6px 1px 0 -1px #cdbfa9,0 18px 34px #0008,0 4px 8px #0004; }
+  .cover img { position:absolute; left:0; bottom:0; width:94%; height:62%; object-fit:cover; object-position:50% 25%; border-radius:0 0 0 5px; }
+  .cover i { position:absolute; left:10px; right:22px; top:0; height:38%; display:flex; align-items:center; justify-content:center; font:400 30px/1.1 Bellefair,Heebo,serif; color:var(--ink); }
   .cell { position:relative; }
   .heart { position:absolute; left:0; bottom:0; min-width:44px; height:44px; padding:0 8px; display:flex; align-items:center; gap:4px; background:none; border:0; color:#fff; font:700 15px/1 inherit; font-family:inherit; cursor:pointer; filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
   .heart svg { width:24px; height:24px; fill:rgba(0,0,0,.18); stroke:#fff; stroke-width:1.8; stroke-linejoin:round; }
@@ -59,8 +66,13 @@
   .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
   .lb .more { left:auto; right:16px; }
   #tellAsk .note { margin:-6px 0 4px; font-size:15px; }
-  .print { text-align:center; margin:28px 0 0; padding:18px; border:1px solid #d9ccba; border-radius:16px; }
-  .print b { display:block; font-size:17px; margin-bottom:4px; }
+  .print { text-align:center; margin:28px 0 0; border-radius:26px; overflow:hidden; background:#fffdf8; box-shadow:0 8px 20px #3c14142e; }
+  .print b { display:block; font:400 37px/1.12 Bellefair,Heebo,serif; margin-bottom:10px; }
+  .print .note { font-size:17px; line-height:1.4; margin:0; display:block; }
+  .print .in { padding:22px 18px 24px; }
+  .scene { position:relative; overflow:hidden; padding:30px 0 34px; }
+  .scene > img { position:absolute; inset:-30px; width:calc(100% + 60px); height:calc(100% + 60px); object-fit:cover; filter:blur(16px) brightness(.72) saturate(1.1); }
+  #orderBox + #orderForm:not(.hide), #orderDone, #grid2:not(:empty), #grid3:not(:empty) { margin-top:28px; }
   .done { display:block; text-align:center; text-decoration:none; color:#fff; background:var(--red); border-radius:22px; padding:16px; margin:4px 0 18px; }
   .done b { display:block; font-family:Bellefair,Heebo,serif; font-weight:400; font-size:32px; line-height:1.15; }
   .done span { font-size:17px; }
@@ -126,11 +138,14 @@
     <div class="grid" id="grid"></div>
     <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
 
+    <!-- the album and the app stand between the photos: at the end of a long page few would reach them -->
     <div class="print hide" id="orderBox">
-      <b>רוצים אלבום מודפס מהאירוע? 📖</b>
-      <span class="note">אנחנו מעצבים אלבום מהתמונות של האירוע, מדפיסים בכריכה קשה ושולחים עד הבית.</span>
+      <div class="scene" aria-hidden="true"><img id="coverBack" alt=""><div class="cover"><i id="coverName"></i><img id="coverPic" alt=""></div></div>
+      <div class="in">
+      <b>האירוע הזה,<br>גם בבית שלכם</b>
+      <span class="note">אלבום מודפס בכריכה קשה,<br>עם התמונות של כולם. מגיע עד הבית.</span>
       <div style="height:12px"></div>
-      <button class="btn" id="orderOpen">להזמנת אלבום</button>
+      <button class="btn" id="orderOpen">אני רוצה אלבום</button></div>
     </div>
 
     <div class="card hide" id="orderForm">
@@ -161,12 +176,9 @@
       <div class="note" id="orderNum"></div>
       <div class="note">ניצור איתך קשר בקרוב לאישור ולתשלום.</div>
     </div>
-    <div class="card hide" id="appPromo" style="background:#fff8e1;margin-top:18px">
-      <b style="font-size:18px">ואם יש לכם אלפי תמונות בגלריה? ✨</b>
-      <div style="font-size:15px;margin:6px 0 12px;color:var(--muted)">MomentBook מכינה לבד אלבומים מהחגים, מימי ההולדת ומהטיולים שלכם, ומנקה כפולות ותמונות מטושטשות. הכול בתוך הטלפון.</div>
-      <a class="btn" id="appLink" style="text-decoration:none">להורדת האפליקציה</a>
-      <div class="note hide" id="appSoon">האפליקציה תגיע ל-App Store בקרוב.</div>
-    </div>
+    <div class="grid" id="grid2"></div>
+    <div class="hide" id="appPromo"></div>
+    <div class="grid" id="grid3"></div>
   </section>
 
   <section id="bad" class="hide">
@@ -205,11 +217,9 @@
     <button type="button" class="btn" data-end>סיום</button></div>
 </form></div>
 
+<script src="app-card.js"></script>
 <script>
 // App Store link: fill in once the app is published (leave empty until then).
-const APP_URL = '';
-function appPromo() { const a = document.getElementById('appLink'); if (APP_URL) a.href = APP_URL; else { a.classList.add('hide'); document.getElementById('appSoon').classList.remove('hide'); } }
-document.addEventListener('DOMContentLoaded', appPromo);
 
 const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co';
 const KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
@@ -298,9 +308,13 @@ async function load() {
   const say = () => { $('picked').textContent = chosen.size ? `נבחרו לאלבום ${chosen.size} מתוך ${mine.length}` : 'סמנו בלב את מה שייכנס לאלבום'; };
   say(); show($('mine'), mine.length);
   if (ev.closed && !rows.length) $('shut').textContent = 'המארגנים סגרו את האירוע להעלאות.';
-  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'עוד אין תמונות. תהיו הראשונים! 🎉'; show($('empty'), !rest.length);
+  const blank = !ev.closed && !rows.length; $('empty').classList.toggle('blank', blank);
+  $('empty').textContent = ev.closed ? 'לא נוספו תמונות לאירוע הזה.' : rows.length ? 'כאן יופיעו גם התמונות של האחרים.' : 'התמונה הראשונה יכולה להיות שלכם'; if (blank) { const t = document.createElement('span'); t.textContent = 'התמונה הראשונה\nיכולה להיות\nשלכם'; $('empty').replaceChildren(t); } show($('empty'), !rest.length);
   // at first only the camera and the gallery; the printed album is offered once there is something to print (user, 2026-12-24)
-  show($('appPromo'), rows.length); show($('orderBox'), rows.length && !group && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
+  if (!$('appPromo').firstChild) appCard($('appPromo'), ev.title); show($('appPromo'), rows.length); show($('orderBox'), rows.length && !group && $('orderForm').classList.contains('hide') && $('orderDone').classList.contains('hide'));
+  // on the cover: the photo with the most hearts, otherwise the first one
+  const best = rows.reduce((a, p) => !a || (hearts.get(p.id)?.hearts || 0) > (hearts.get(a.id)?.hearts || 0) ? p : a, null);
+  if (best) { $('coverName').textContent = ev.title; $('coverPic').src = $('coverBack').src = `${API}/storage/v1/object/public/event-photos/${best.path}`; }
   const cell = (p, onMine) => {
     const url = `${API}/storage/v1/object/public/event-photos/${p.path}`;
     const img = new Image(); img.loading = 'lazy'; img.onerror = () => { img.onerror = null; img.src = url; };
@@ -311,7 +325,8 @@ async function load() {
     return d;
   };
   $('myGrid').replaceChildren(...mine.map(p => cell(p, (id, on) => { on ? chosen.add(id) : chosen.delete(id); say(); })));
-  $('grid').replaceChildren(...rest.map(p => cell(p)));
+  const all3 = rest.map(p => cell(p)), row = innerWidth >= 560 ? 4 : 3; // two rows, the album, three rows, the app, and the rest
+  $('grid').replaceChildren(...all3.slice(0, row * 2)); $('grid2').replaceChildren(...all3.slice(row * 2, row * 5)); $('grid3').replaceChildren(...all3.slice(row * 5));
 }
 // asking to take a photo out: it leaves this browser at once, and the organiser finds the request in the app
 let shown = null;

@@ -44,9 +44,9 @@ const empty = () => !r.title.trim() && !typed() && !r.food && !r.hand;
 
 let side = 'both'; // which pages the colour goes to
 function draw() {
-  const w = Math.min(document.documentElement.clientWidth, 460) - 24, size = Math.floor(r.two ? w / 2 : w * .66);
+  const w = Math.min(document.documentElement.clientWidth, 460) - 24, size = Math.floor(r.two ? w / 2 + 7 - boardRoom(w / 2) : w * .66);
   $('book').className = 'book' + (r.two ? ' two' : '');
-  $('book').replaceChildren(...pagesOf(r, size, true));
+  $('book').replaceChildren(...pagesOf(r, size, true)); if (r.two) lieOpen($('book'), size);
   $('hint').textContent = empty() ? 'כותבים מתכון, או מצלמים אותו' : 'ככה זה ייראה באלבום';
   $('one').setAttribute('aria-checked', String(!r.two)); $('two').setAttribute('aria-checked', String(r.two));
   const n = recipeLays(r, true).length, now = ((r.lay % n) + n) % n;
@@ -189,11 +189,11 @@ function done() {
   const w = Math.min(document.documentElement.clientWidth, 460) - 60;
   $('mine').replaceChildren(...[...mine].reverse().map(m => {
     const c = document.createElement('div'), b = document.createElement('div'), t = document.createElement('button');
-    c.className = 'card'; b.className = 'book' + (m.two ? ' two' : ''); b.append(...pagesOf(m, Math.floor(m.two ? w / 2 : w * .6), false));
+    c.className = 'card'; b.className = 'book' + (m.two ? ' two' : ''); b.append(...pagesOf(m, Math.floor(m.two ? w / 2 : w * .6), false)); if (m.two) lieOpen(b, Math.floor(w / 2));
     t.className = 'link'; t.textContent = `לשנות את ${m.title}`; t.onclick = () => { const { id, edit: key, ...rest } = m; r = { ...BLANK, ...rest }; editing = { id, edit: key }; edit(); };
     c.append(b, t); return c;
   }));
-  go('done');
+  appCard($('app'), ev.title); go('done');
 }
 
 async function start() {

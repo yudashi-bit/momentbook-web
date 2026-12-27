@@ -50,14 +50,14 @@ function book(x, size, sample) {
   const b = document.createElement('div'), pg = document.createElement('div'), one = !sample && !look(x).two;
   b.className = one ? 'book one' : 'book'; pg.className = 'pg'; pg.style.cssText = `width:${size * (one ? 1 : 2)}px;height:${size}px`;
   pg.innerHTML = `<div class="in" style="width:${BASE * 2}px;height:${BASE}px;transform:scale(${size / BASE})${one ? ` translateX(-${BASE}px)` : ''}">${sheet(x, sample)}</div>`;
-  b.append(pg); return b;
+  b.append(pg); if (!one && size > 100) lieOpen(b, size); return b;
 }
 const layouts = () => greetLays(g.body.trim(), g.font, g.photos.length > 0);
 
 const wide = () => Math.min(document.documentElement.clientWidth, 460);
 let size = 180, paint = 'both', sel = null, step = null; // sel: what can be dragged now: 'text' = the greeting, 't0'… = more text, 'p0'… = a photo. step: the text being written
 function draw() {
-  size = Math.floor((wide() - 24) / 2);
+  size = Math.floor((wide() - 10) / 2 - boardRoom(wide() / 2)); // room for the album's board
   if (sel && sel !== 'text' && !item(sel)) sel = typed() ? 'text' : null;
   const b = book(g, size, true);
   { const a = document.createElement('div'); a.className = 'add'; a.dataset.part = 'add'; a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>תמונה'; b.append(a); }
@@ -369,7 +369,7 @@ function done() {
     t.onclick = () => { const { id, edit: key, ...rest } = m; g = { ...BLANK, ...rest }; editing = { id, edit: key }; edit(); };
     c.append(row, t); return c;
   }));
-  go('done');
+  appCard($('app'), ev.title); go('done');
 }
 
 // greetings kept on this phone by the page before the design tools

@@ -60,6 +60,7 @@
   .row input:focus { outline:none; } .row:focus-within { border-color:var(--ink); }
   .note { text-align:center; color:var(--muted); font-size:16px; line-height:1.4; margin:12px 26px 0; }
   .err { text-align:center; color:var(--red); margin:12px 20px 0; }
+  #app { margin:0 16px; scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom)); }
   .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); background:var(--paper); }
   .btn { display:block; width:100%; max-width:528px; margin:0 auto; font-size:20px; font-weight:700; color:#fff; background:var(--red); border:0; border-radius:30px; min-height:58px; }
   .btn:disabled { opacity:.5; }
@@ -87,12 +88,14 @@
       <div class="bar"><button class="btn" id="go">גם אני רוצה</button></div>
     </form>
     <p class="note hide" id="over"></p>
+    <div id="app" class="hide"></div>
   </main>
   <main id="bad" class="hide"><h1>האלבום עוד לא כאן</h1><p class="note">כדאי לבדוק את הקישור, או לבקש אותו שוב מהמארגנים.</p></main>
   <main id="off" class="hide"><h1>לא הצלחנו לפתוח</h1><p class="note">כדאי לבדוק שיש אינטרנט, ולרענן את הדף.</p></main>
 </div>
 <div class="big hide" id="big" role="dialog" aria-label="עמוד מוגדל"><img id="bigImg" alt=""><button id="bigX" aria-label="סגירה">✕</button></div>
 
+<script src="../app-card.js"></script>
 <script>
 const API = 'https://zhlyhjlvddgnbojbpkia.supabase.co', KEY = 'sb_publishable_87R5c5apHyvsZ2ObRqqK8g_VQzSJl1N'; // public key, safe to ship
 const $ = id => document.getElementById(id), show = (id, on = true) => $(id).classList.toggle('hide', !on);
@@ -169,6 +172,8 @@ const ro = new ResizeObserver(place); ro.observe(st);
 const shut = () => show('big', false); $('bigX').onclick = shut; $('big').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 
 function draw() {
+  // the app is offered only to someone who has ordered (user, 2026-12-26)
+  const ordered = g.mine?.copies > 0; if (ordered && !$('app').firstChild) appCard($('app'), g.title, true); show('app', ordered);
   $('title').textContent = g.title; document.title = g.title + ' · MomentBook'; show('ev'); drawBook();
   const mine = g.mine, steps = g.steps, priced = g.each != null;
   if (!touched) { n = mine ? mine.copies : 1; if (mine) $('name').value = mine.name; }
@@ -203,10 +208,10 @@ $('join').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
   const name = $('name').value.trim(); show('err', false);
   if (!name) { $('name').focus(); $('err').textContent = 'כותבים שם, כדי שהמארגנים ידעו למי האלבום.'; return show('err'); }
-  busy = true; $('go').disabled = true;
+  const first = !g.mine; busy = true; $('go').disabled = true;
   try { g = await rpc('want_album', { p_code: code, p_guest: guest, p_name: name, p_copies: n }); keep('mb-name', name); touched = false; $('name').blur(); }
   catch (x) { $('err').textContent = /full/.test(x.message) ? 'הרשימה מלאה. כדאי לדבר עם המארגנים.' : /closed/.test(x.message) ? 'ההרשמה נסגרה עכשיו.' : 'לא הצלחנו לשלוח. כדאי לבדוק את האינטרנט ולנסות שוב.'; show('err'); if (/closed/.test(x.message)) look(); }
-  finally { busy = false; draw(); }
+  finally { busy = false; draw(); if (first && $('app').firstChild) $('app').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
 };
 // the count and the price move by themselves while the page is open
 let round = 0;

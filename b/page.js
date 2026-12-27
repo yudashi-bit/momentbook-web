@@ -25,6 +25,7 @@ var GreetingPage = (() => {
     GREET_BGS: () => GREET_BGS,
     GREET_MAX: () => GREET_MAX,
     GREET_PAPER: () => GREET_PAPER,
+    facing: () => facing,
     greetHtml: () => greetHtml,
     greetLays: () => greetLays,
     greetingPages: () => greetingPages,
@@ -142,24 +143,30 @@ var GreetingPage = (() => {
     return (all[other ? 1 : 0] ?? all[0]).out;
   }
   function facing(units) {
-    const left = [...units], out = [], alone = [];
+    const left = [...units], done = [], odd = [];
+    let n = 0;
     while (left.length) {
       let i = 0;
-      if (out.length % 2 && left[0].length === 2) {
-        i = left.findIndex((u) => u.length === 1);
+      if (n % 2 && left[0].length > 1) {
+        i = left.findIndex((u2) => u2.length === 1);
         if (i < 0) {
-          alone.push(out.pop());
+          const u2 = done.pop();
+          n -= u2.length;
+          odd.push(u2);
           i = 0;
         }
       }
-      out.push(...left.splice(i, 1)[0]);
+      const [u] = left.splice(i, 1);
+      done.push(u);
+      n += u.length;
     }
-    return [...out, ...alone];
+    const one = odd.filter((u) => u.length === 1), end = odd.filter((u) => u.length > 1).flatMap((u) => [u, ...one.splice(0, 1)]);
+    return [...done, ...end, ...one].flat();
   }
   function parts(text, f) {
     if (fits(text, f, BOX.alone)) return [text];
     const { k } = fontOf(f), em = letter(text, f), size = BOX.alone.min * 1.15 * k, per = Math.floor(BOX.alone.h / (size * LINE));
-    const words = text.split(/(?<=\s)/), out = [];
+    const words = text.match(/\S*\s|\S+/g) ?? [""], out = [];
     let cur = "";
     for (const w of words) {
       if (cur && wrap((cur + w).trimEnd(), BOX.alone.w, size, em).length > per) {
@@ -170,7 +177,7 @@ var GreetingPage = (() => {
     if (cur.trim()) out.push(cur.trim());
     return out;
   }
-  function greetingPages(list, pics) {
+  function greetingPages(list, pics, between = (u) => u) {
     const units = [], short = [];
     const add = (gr, ph = []) => units.push([{ chap: "__greet", ph, v: 0, gr }]);
     const flush = () => {
@@ -197,7 +204,7 @@ var GreetingPage = (() => {
       p.forEach((t, i) => add([{ ...one, t, n: i === p.length - 1 ? one.n : "" }]));
     }
     flush();
-    return facing(units);
+    return facing(between(units));
   }
   var esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var isDark = (bg) => {
