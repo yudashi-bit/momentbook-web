@@ -335,23 +335,54 @@ async function load() {
   const all3 = rest.map(p => cell(p)), row = innerWidth >= 560 ? 4 : 3; // two rows, the album, three rows, the app, and the rest
   $('grid').replaceChildren(...all3.slice(0, row * 2)); $('grid2').replaceChildren(...all3.slice(row * 2, row * 5)); $('grid3').replaceChildren(...all3.slice(row * 5));
 }
-// Saving everybody's photos to the phone. The share sheet opens only right after a touch, so the first touch brings the photos and the second saves them.
-const MOST = 30, urlOf = p => `${API}/storage/v1/object/public/event-photos/${p.path}`;
-const canSave = (() => { try { return navigator.canShare({ files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
-let toSave = [], saved = 0, pack = null, bringing = false;
-function saver(rows) { if (bringing || pack) return; toSave = rows; if (saved >= rows.length) saved = 0; show($('save'), canSave && rows.length); $('save').textContent = saved ? `ממשיכים, נשארו ${rows.length - saved}` : 'שומרים את כולן לטלפון'; }
+// Saving everybody's photos to the gallery. A web page can't write there by itself: on an iPhone its share window does it, and that opens only right after a
+// touch. So the photos are brought ahead, and one touch here opens the window (the user, 2026-12-29: two touches were too many, and nothing said "gallery").
+// Elsewhere the share window has no such row, and the photos are downloaded.
+const MOST = 30, iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const canSave = !iPhone || (() => { try { return navigator.canShare({ files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
+let toSave = [], bringing = null, busySaving = false;
+const saved = new Set(), brought = new Map(), left = () => toSave.filter(p => !saved.has(p.id)), many = n => n === 1 ? 'תמונה אחת' : n + ' תמונות';
+const tellSave = t => { $('saveHow').textContent = t; };
+function saver(rows) {
+  if (busySaving) { toSave = rows; return; }
+  toSave = rows; const n = left().length, part = Math.min(n, MOST);
+  show($('save'), canSave && rows.length); show($('saveHow'), canSave && rows.length);
+  $('save').textContent = !n ? 'שומרים שוב את כולן' : saved.size ? `שומרים עוד ${many(part)}` : n > MOST ? `שומרים לגלריה ${MOST} תמונות ראשונות` : n === 1 ? 'שומרים את התמונה לגלריה' : 'שומרים את כולן לגלריה';
+  if (n && !saved.size) tellSave(iPhone ? `בחלון שייפתח בוחרים לשמור ${many(part)} ⬇️ והן עוברות לגלריה`.replace('והן עוברות', part === 1 ? 'והיא עוברת' : 'והן עוברות') : 'התמונות יורדות לטלפון');
+  if (iPhone && canSave && n) setTimeout(() => bring().catch(console.log), 1500); // first the page itself
+}
+/** The next photos to save, as files. A few at a time come down together; what came already isn't brought again. */
+function bring(step) {
+  bringing ||= (async () => {
+    const part = left().slice(0, MOST), wait = part.filter(p => !brought.has(p.id)); let i = 0;
+    const one = async () => { while (i < wait.length) { const p = wait[i++], r = await fetch(`${API}/storage/v1/object/public/event-photos/${p.path}`); if (!r.ok) throw new Error('photo ' + r.status);
+      brought.set(p.id, new File([await r.blob()], `MomentBook-${toSave.indexOf(p) + 1}.jpg`, { type: 'image/jpeg' })); } };
+    await Promise.all([one(), one(), one(), one()]);
+    return part;
+  })().finally(() => { bringing = null; });
+  return bringing;
+}
 $('save').onclick = async () => {
-  if (bringing) return;
-  if (!pack) {
-    const part = toSave.slice(saved, saved + MOST), files = []; bringing = true; show($('saveHow'), false);
-    try {
-      for (const p of part) { $('save').textContent = `מביאים ${files.length + 1} מתוך ${part.length}`; const r = await fetch(urlOf(p)); if (!r.ok) throw new Error('photo ' + r.status); files.push(new File([await r.blob()], `${ev.title} ${saved + files.length + 1}.jpg`.replace(/[\\/:*?"<>|]/g, ' '), { type: 'image/jpeg' })); }
-      pack = files; $('save').textContent = files.length === 1 ? 'שומרים את התמונה' : `שומרים ${files.length} תמונות`; $('saveHow').textContent = 'בחלון שייפתח בוחרים לשמור את התמונות'; show($('saveHow'));
-    } catch (e) { console.log(e); $('saveHow').textContent = 'לא הצלחנו להביא את התמונות. כדאי לבדוק את האינטרנט ולנסות שוב.'; show($('saveHow')); }
-    bringing = false; if (!pack) saver(toSave); return;
+  if (busySaving) return;
+  if (!left().length) saved.clear();
+  busySaving = true;
+  try {
+    let part = left().slice(0, MOST);
+    if (part.some(p => !brought.has(p.id))) { $('save').textContent = 'מביאים את התמונות, רגע…'; part = await bring(); if (part.some(p => !brought.has(p.id))) part = await bring(); }
+    const files = part.map(p => brought.get(p.id)).filter(Boolean);
+    // not locked while the window is open: on some versions it never says that it closed
+    if (iPhone) { busySaving = false; await navigator.share({ files }); busySaving = true; }
+    else for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); await new Promise(ok => setTimeout(ok, 250)); }
+    part.forEach(p => { saved.add(p.id); brought.delete(p.id); });
+    const n = left().length;
+    tellSave(iPhone ? `✓ התמונות ששמרתם מחכות בגלריה 🤍${n ? ` נשארו עוד ${n}.` : ''}` : `✓ התמונות ירדו לטלפון 🤍${n ? ` נשארו עוד ${n}.` : ''}`);
+    busySaving = false; saver(toSave);
+  } catch (e) {
+    busySaving = false; saver(toSave);
+    // the window was closed: nothing to say. It took too long and the touch is forgotten: the photos are here now, one more touch opens it.
+    if (e.name === 'NotAllowedError') { $('save').textContent = 'התמונות מוכנות, לוחצים שוב'; }
+    else if (e.name !== 'AbortError' && e.name !== 'InvalidStateError') { console.log(e); tellSave('לא הצלחנו להביא את התמונות. כדאי לבדוק את האינטרנט ולנסות שוב.'); }
   }
-  try { await navigator.share({ files: pack }); } catch { return; } // closed without saving: the same photos wait
-  saved += pack.length; pack = null; show($('saveHow'), false); saver(toSave);
 };
 // asking to take a photo out: it leaves this browser at once, and the organiser finds the request in the app
 let shown = null;
