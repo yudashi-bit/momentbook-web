@@ -8,11 +8,11 @@
 <meta name="description" content="מעלים לכאן את התמונות מהאירוע, וכולם רואים.">
 <meta property="og:title" content="כל התמונות של כולנו">
 <meta property="og:description" content="מעלים לכאן את התמונות מהאירוע, וכולם רואים.">
-<meta name="theme-color" content="#fbf7f0">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Bellefair&family=Frank+Ruhl+Libre:wght@900&display=swap" rel="stylesheet">
 <style>
-  :root { --accent:#2a1a12; --ink:#2a1a12; --muted:#75685d; --paper:#fbf7f0; --sky:#f3ebdf; --line:#e6dccd; --red:#b3122e; }
+  :root { --accent:#1d1d1d; --ink:#1d1d1d; --muted:#6b6865; --paper:#ffffff; --sky:#f3f2f0; --line:#e6e4e1; --red:#b3122e; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:Heebo,system-ui,sans-serif; color:var(--ink); background:var(--paper); }
   .wrap { max-width:720px; margin:0 auto; padding:20px 16px calc(186px + env(safe-area-inset-bottom)); }
@@ -22,7 +22,7 @@
   h1 { font-family:Bellefair,Heebo,serif; font-size:44px; line-height:1.12; font-weight:400; margin:20px 0 10px; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
   .btn.save { margin:0 0 14px; font-size:17px; padding:12px; }
   .save-how { text-align:center; margin:-6px 0 14px; }
-  .sub { font-family:Bellefair,Heebo,serif; text-align:center; color:#5d5046; margin:0 0 18px; font-size:20px; line-height:1.35; }
+  .sub { font-family:Bellefair,Heebo,serif; text-align:center; color:#6b6865; margin:0 0 18px; font-size:20px; line-height:1.35; }
   .card { background:var(--sky); border-radius:18px; padding:16px; margin:14px 0; }
   label { display:block; font-weight:500; margin-bottom:6px; }
   input[type=text] { width:100%; font:inherit; font-size:18px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; }
@@ -38,16 +38,17 @@
   .link { display:block; margin:12px auto 0; background:none; border:0; font:inherit; font-size:15px; color:var(--muted); text-decoration:underline; min-height:44px; }
   .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .5s; z-index:99; }
   .flash.on { opacity:.9; transition:none; }
-  .btn.ghost { background:#fff; color:var(--accent); border:1px solid #d9ccba; }
+  .btn.ghost { background:#fff; color:var(--accent); border:1px solid #e6e4e1; }
   .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--paper); border-top:1px solid var(--line); }
   .bar .inner { max-width:720px; margin:0 auto; }
   .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
   @media (min-width:560px){ .grid { grid-template-columns:repeat(4,1fr); } }
-  .grid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:3px; background:#efe6d9; }
+  .ico { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+  .grid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; background:#f3f2f0; }
   .count { font-weight:700; margin:22px 0 10px; display:flex; justify-content:space-between; align-items:center; }
   #count { font-family:Bellefair,Heebo,serif; font-weight:400; font-size:28px; line-height:1.1; }
   .count a { font-weight:500; color:var(--muted); text-decoration:none; font-size:15px; }
-  .progress { height:8px; background:#eadfce; border-radius:99px; overflow:hidden; margin-top:10px; }
+  .progress { height:8px; background:#e6e4e1; border-radius:99px; overflow:hidden; margin-top:10px; }
   .progress i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
   .note { font-size:14px; color:var(--muted); text-align:center; margin-top:8px; }
   .ok { color:#1d7a46; font-weight:700; text-align:center; margin-top:10px; }
@@ -70,7 +71,7 @@
   .lb .hint { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#cfd6e4; font-size:14px; }
   .lb .more { left:auto; right:16px; }
   #tellAsk .note { margin:-6px 0 4px; font-size:15px; }
-  .print { text-align:center; margin:28px 0 0; border-radius:26px; overflow:hidden; background:#fffdf8; box-shadow:0 8px 20px #3c14142e; }
+  .print { text-align:center; margin:28px 0 0; border-radius:26px; overflow:hidden; background:#ffffff; box-shadow:0 8px 20px #3c14142e; }
   .print b { display:block; font:400 37px/1.12 Bellefair,Heebo,serif; margin-bottom:10px; }
   .print .note { font-size:17px; line-height:1.4; margin:0; display:block; }
   .print .in { padding:22px 18px 24px; }
@@ -142,7 +143,7 @@
     <button type="button" class="btn ghost save hide" id="save"></button>
     <p class="note save-how hide" id="saveHow" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
-    <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים! 🎉</div>
+    <div class="empty hide" id="empty">עוד אין תמונות. תהיו הראשונים!</div>
 
     <!-- the album and the app stand between the photos: at the end of a long page few would reach them -->
     <div class="print hide" id="orderBox">
@@ -177,7 +178,6 @@
       <div id="orderErr" class="err hide"></div>
     </div>
     <div class="card hide" id="orderDone" style="text-align:center">
-      <div style="font-size:40px">🎉</div>
       <b style="font-size:19px">ההזמנה התקבלה!</b>
       <div class="note" id="orderNum"></div>
       <div class="note">ניצור איתך קשר בקרוב לאישור ולתשלום.</div>
@@ -199,13 +199,13 @@
     <input id="files" type="file" accept="image/*" multiple class="hide">
     <input id="shot" type="file" accept="image/*" capture="environment" class="hide">
     <button class="btn cam" id="add">מעלים תמונות<small>בוחרים מהגלריה כמה שרוצים</small></button>
-    <button class="btn ghost" id="cam" style="margin-top:8px;font-size:17px;padding:12px">📸 לצלם עכשיו</button>
+    <button class="btn ghost" id="cam" style="margin-top:8px;font-size:17px;padding:12px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.300l1.500-2.500h6.400L16.700 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></svg>לצלם עכשיו</button>
     <p class="note" style="margin:8px 0 0">כל מי שקיבל את הקישור רואה את התמונות</p>
   </div>
 </div>
 
 <div class="ask hide" id="nameAsk"><form>
-  <b>התמונה בדרך 📸<br>איך קוראים לך?</b>
+  <b>התמונה בדרך<br>איך קוראים לך?</b>
   <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="השם שלך" aria-label="השם שלך">
   <button class="btn">ממשיכים</button>
   <button type="button" class="link" id="noName">בלי שם</button>

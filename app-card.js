@@ -13,13 +13,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .app div { position:relative; padding:0 18px 24px; margin-top:-14px; }
 .app h2 { font:400 37px/1.12 Bellefair,Heebo,serif; margin:0 0 12px; }
 .app p { font-size:17px; line-height:1.4; margin:0 0 18px; }
-.app a { display:block; background:#fffaf0; color:#4a0c1a; border-radius:30px; padding:15px; font-size:19px; font-weight:700; text-decoration:none; }
+.app a { display:block; background:#ffffff; color:#4a0c1a; border-radius:30px; padding:15px; font-size:19px; font-weight:700; text-decoration:none; }
 .app small { display:block; font-size:14px; margin-top:12px; opacity:.9; }
 .app-line { position:relative; display:block; max-width:420px; height:158px; margin:14px auto 0; border-radius:22px; overflow:hidden; background:radial-gradient(120% 120% at 70% 20%,#96182f,#7a1027 45%,#4a0c1a); color:#fff8ea; text-align:right; text-decoration:none; box-shadow:0 8px 20px #3c141440; }
 .app-line img { position:absolute; left:0; top:0; width:46%; height:118%; object-fit:cover; object-position:84% 0; -webkit-mask:linear-gradient(90deg,#000 72%,#0000); mask:linear-gradient(90deg,#000 72%,#0000); }
 .app-line div { position:absolute; right:16px; top:0; bottom:0; width:56%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
 .app-line b { font:400 25px/1.12 Bellefair,Heebo,serif; }
-.app-line u { margin-top:12px; background:#fffaf0; color:#4a0c1a; border-radius:22px; padding:9px 16px; font-size:16px; line-height:1.3; font-weight:500; text-decoration:none; white-space:nowrap; }
+.app-line u { margin-top:12px; background:#ffffff; color:#4a0c1a; border-radius:22px; padding:9px 16px; font-size:16px; line-height:1.3; font-weight:500; text-decoration:none; white-space:nowrap; }
 </style>`);
 /** Puts the invitation into `el`, unless `title` speaks of a memorial or the app isn't in the store yet. */
 const isMemorial = title => MEMORIAL.test(title || '');
