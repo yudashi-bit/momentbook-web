@@ -1,8 +1,8 @@
 /* The look of the greetings page: the same cream paper as the invitation and the recipe page. The album page itself is drawn by page.js. */
 *{box-sizing:border-box}
-:root{--ink:#2a1a12;--soft:#6d5a47;--acc:#a9512f;--line:#dccdb8}
+:root{--ink:#1d1d1d;--soft:#6b6865;--acc:#b3122e;--line:#e6e4e1}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:#fbf7f0;color:var(--ink);font:400 17px/1.5 Heebo,sans-serif}
+body{margin:0;background:#ffffff;color:var(--ink);font:400 17px/1.5 Heebo,sans-serif}
 main{max-width:460px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
 h1{font:400 34px/1.15 Bellefair,serif;margin:0;text-align:center}
 h2{font:500 17px/1.4 Heebo;margin:0 0 6px}
@@ -27,21 +27,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #bgs>div{display:flex;justify-content:center;gap:12px}
 #bgs #which{gap:0;border:1px solid var(--line);border-radius:20px;padding:3px}
 #which button{padding:6px 14px;border-radius:17px;font-size:16px}
-#which [aria-checked=true]{background:var(--ink);color:#fffaf0}
+#which [aria-checked=true]{background:var(--ink);color:#ffffff}
 #bgs>div:last-child button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
-#bgs>div:last-child [aria-pressed=true]{box-shadow:0 0 0 3px #fbf7f0,0 0 0 5px var(--acc)}
+#bgs>div:last-child [aria-pressed=true]{box-shadow:0 0 0 3px #ffffff,0 0 0 5px var(--acc)}
 #lays button{display:flex;border:2px solid transparent;padding:2px;box-shadow:0 1px 5px rgba(59,38,15,.2)}
 #lays [aria-pressed=true]{border-color:var(--acc)}
 .end{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
-.btn{display:block;width:100%;background:var(--ink);color:#fffaf0;border-radius:30px;padding:14px;font-size:19px;font-weight:500;text-align:center}
+.btn{display:block;width:100%;background:var(--ink);color:#ffffff;border-radius:30px;padding:14px;font-size:19px;font-weight:500;text-align:center}
 .btn.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-top:10px}
 .btn:disabled{opacity:.6}
 .link{color:var(--soft);text-decoration:underline;padding:8px;align-self:center}
-.err{color:#9a2b1b;text-align:center}
-dialog{border:0;margin:auto auto 0;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;background:#fffdf9;color:var(--ink);padding:22px 20px max(22px,env(safe-area-inset-bottom))}
-dialog::backdrop{background:rgba(42,26,18,.45)}
+.err{color:#b3122e;text-align:center}
+dialog{border:0;margin:auto auto 0;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;background:#ffffff;color:var(--ink);padding:22px 20px max(22px,env(safe-area-inset-bottom))}
+dialog::backdrop{background:rgba(0,0,0,.45)}
 h2 small,dialog small{font-weight:400;color:var(--soft);font-size:14px}
-.row{display:block;width:100%;text-align:right;padding:15px 4px;border-bottom:1px solid #efe5d7;font-size:18px}
+.row{display:block;width:100%;text-align:right;padding:15px 4px;border-bottom:1px solid #e6e4e1;font-size:18px}
 .row small{display:block}
 .row.soft{color:var(--soft)}
 #mine{margin:16px 0 22px;display:flex;flex-direction:column;gap:22px}
@@ -49,7 +49,7 @@ h2 small,dialog small{font-weight:400;color:var(--soft);font-size:14px}
 .brand{font:900 22px/1.3 'Frank Ruhl Libre',serif;direction:ltr}
 .brand i{font-style:normal;color:#b3122e}
 h1{overflow-wrap:anywhere}
-.box{background:#f3ebdf;border-radius:14px;padding:12px 18px}
+.box{background:#f3f2f0;border-radius:14px;padding:12px 18px}
 .stage{gap:14px;flex-wrap:wrap}
 .left{color:var(--soft);font-size:14px;min-height:6px}
 .fonts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
@@ -60,17 +60,17 @@ h1{overflow-wrap:anywhere}
 .f-print{font-family:'Frank Ruhl Libre',serif!important;font-size:18px!important}
 .f-thin{font-family:'Amatic SC',cursive!important;font-weight:700!important;font-size:23px!important}
 /* the open album: two flat pages with a thin fold, on its cover */
-.book{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;direction:ltr;box-shadow:0 0 0 3px #fffdf9,0 0 0 4px #d9cbb6,0 10px 24px rgba(59,38,15,.28)}
+.book{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;direction:ltr;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9c5bf,0 10px 24px rgba(59,38,15,.28)}
 .pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,rgba(59,38,15,.10) 49.8%,rgba(59,38,15,.28) 49.8%,rgba(59,38,15,.28) 50.2%,rgba(59,38,15,.10) 50.2%,transparent 54%)}
 .one .pg::after{display:none}
 #stage{direction:ltr;margin:14px 0 40px;transition:height .25s}
 #stage .book{flex:none;transform-origin:0 0;transition:transform .25s;align-self:flex-start}
 .tap{position:absolute;inset:0;cursor:pointer}
-.add{position:absolute;left:5%;top:10%;width:40%;height:80%;background:rgba(201,181,155,.18);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft);font-size:17px}
+.add{position:absolute;left:5%;top:10%;width:40%;height:80%;background:rgba(0,0,0,.06);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft);font-size:17px}
 .add svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .sel{position:absolute;border:1.5px dashed var(--acc);border-radius:4px;pointer-events:none}
 .grip,.del{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center;cursor:grab;touch-action:none}
-.grip svg,.del svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#fffdf9;box-shadow:0 1px 5px rgba(42,26,18,.35);fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grip svg,.del svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#ffffff;box-shadow:0 1px 5px rgba(0,0,0,.35);fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pg textarea,.pg input{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;resize:none;outline:0;overflow:hidden;appearance:none;-webkit-appearance:none;user-select:text;-webkit-user-select:text;caret-color:var(--acc)}
 .pg ::placeholder{color:currentColor;opacity:.42}
 .write{display:flex;flex-direction:column}
@@ -94,5 +94,5 @@ body.writing #stage{margin:4px 0 14px}
 .del svg{width:26px;height:26px}
 /* who it is from: beside the album and not on it, so nothing they did not write stands on their pages */
 .who{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:17px;font-weight:500;white-space:nowrap}
-.who input{flex:1;min-width:0;border:0;border-bottom:1px solid #c9b59b;border-radius:0;background:none;padding:7px 2px;font:400 17px/1.4 Heebo,sans-serif;color:var(--ink)}
+.who input{flex:1;min-width:0;border:0;border-bottom:1px solid #c9c5bf;border-radius:0;background:none;padding:7px 2px;font:400 17px/1.4 Heebo,sans-serif;color:var(--ink)}
 .who input:focus{outline:0;border-bottom:2px solid var(--acc);padding-bottom:6px}

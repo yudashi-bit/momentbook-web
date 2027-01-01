@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>שלחו לך אלבום</title>
 <meta name="description" content="נוגעים, ומדפדפים באלבום.">
-<meta name="theme-color" content="#fbf7f0">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="שלחו לך אלבום">
 <meta property="og:description" content="נוגעים, ומדפדפים באלבום.">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500&family=Bellefair&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme:light; --paper:#fbf7f0; --ink:#2a1a12; --muted:#75624f; --line:#e4d3b6; }
+:root { color-scheme:light; --paper:#ffffff; --ink:#1d1d1d; --muted:#6b6865; --line:#e6e4e1; }
 * { box-sizing:border-box; min-width:0; -webkit-tap-highlight-color:transparent; }
 body { margin:0; background:var(--paper); color:var(--ink); font:400 18px/1.45 Heebo,system-ui,sans-serif; overflow:hidden; }
 main { overflow:clip; height:100dvh; min-height:340px; display:grid; grid-template-rows:auto minmax(0,1fr) auto; padding:calc(max(20px,3.4dvh) + env(safe-area-inset-top)) 0 calc(max(22px,3.6dvh) + env(safe-area-inset-bottom)); }
@@ -24,23 +24,23 @@ h1 { font:400 clamp(34px,13vw,52px)/1.05 Bellefair,serif; margin:0; text-wrap:ba
 header p { margin:0 0 8px; color:var(--muted); }
 button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
 button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; } .row input { outline:none; } .row:focus-within { border-color:var(--ink); }
-.pill { display:block; width:100%; max-width:420px; min-height:58px; margin:0 auto; border-radius:30px; background:var(--ink); color:#fffaf0; font-size:20px; font-weight:500; }
+.pill { display:block; width:100%; max-width:420px; min-height:58px; margin:0 auto; border-radius:30px; background:var(--ink); color:#ffffff; font-size:20px; font-weight:500; }
 .pill.line { display:flex; align-items:center; justify-content:center; background:none; border:1.3px solid var(--ink); color:var(--ink); text-decoration:none; margin-top:12px; }
 .thin { min-height:44px; margin-top:8px; padding:0 4px; color:inherit; text-decoration:none; } a.thin { display:block; padding-top:10px; }
-.thin span { border-bottom:1px solid #cdb994; padding-bottom:3px; }
+.thin span { border-bottom:1px solid #c9c5bf; padding-bottom:3px; }
 /* the album: every leaf turns around the middle, from left to right, like a Hebrew book */
 #stage { position:relative; perspective:2200px; touch-action:pan-y; cursor:grab; }
 #book { position:absolute; left:50%; top:50%; transform-style:preserve-3d; direction:ltr; }
 .leaf { position:absolute; left:0; top:0; width:50%; height:100%; transform-origin:100% 50%; transform-style:preserve-3d; will-change:transform; }
 .side { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#fff; box-shadow:0 0 0 .5px #0000001a; overflow:hidden; }
 .side.b { transform:rotateY(180deg); }
-.side.in { background:#efe8dc; }
+.side.in { background:#f3f2f0; }
 .side img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s; -webkit-user-drag:none; user-select:none; }
 .side img.on { opacity:1; }
 .side u { position:absolute; inset:0; background:#2a1a12; opacity:0; z-index:1; }
 #shade { position:absolute; inset:0; }
 .nav { display:flex; justify-content:center; align-items:center; gap:22px; direction:rtl; color:var(--muted); }
-.nav button { width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:#fffaf0; display:grid; place-items:center; }
+.nav button { width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:#ffffff; display:grid; place-items:center; }
 .nav button:disabled { opacity:.3; }
 .nav span { min-width:112px; text-align:center; }
 svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
@@ -48,7 +48,7 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
 .quiet { font-size:16px; color:var(--muted); margin:12px 0 0; }
 .msg { height:100dvh; display:grid; align-content:center; justify-items:center; text-align:center; padding:0 32px; }
 .msg p { color:var(--muted); margin:12px 0 0; }
-.err { color:#a3122b !important; margin-top:14px !important; }
+.err { color:#b3122e !important; margin-top:14px !important; }
 [data-at] .v { display:none; }
 [data-at=closed] .v.closed, [data-at=open] .v.open, [data-at=end] .v.end { display:block; }
 [data-at=open] .v.open.nav { display:flex; } #want2 { margin:16px auto 0; font-size:20px; }
@@ -63,9 +63,9 @@ svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.4; s
 .row input { flex:1; font:inherit; font-size:18px; color:var(--ink); border:0; background:none; text-align:left; padding:10px 0; }
 .qty { display:flex; align-items:center; gap:16px; }
 .qty button { width:44px; height:44px; border:1px solid var(--ink); border-radius:50%; font-size:24px; line-height:1; }
-#x { position:absolute; top:calc(16px + env(safe-area-inset-top)); right:18px; width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:#fffaf0; display:grid; place-items:center; margin:0; }
+#x { position:absolute; top:calc(16px + env(safe-area-inset-top)); right:18px; width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:#ffffff; display:grid; place-items:center; margin:0; }
 /* the short video comes first; when it ends the album opens */
-#film { position:fixed; inset:0; z-index:5; background:#1c120c; color:#fffaf0; display:grid; grid-template-rows:minmax(0,1fr) auto; justify-items:center; padding:env(safe-area-inset-top) 0 calc(10px + env(safe-area-inset-bottom)); opacity:0; pointer-events:none; visibility:hidden; transition:opacity .6s, visibility 0s .6s; }
+#film { position:fixed; inset:0; z-index:5; background:#1c120c; color:#ffffff; display:grid; grid-template-rows:minmax(0,1fr) auto; justify-items:center; padding:env(safe-area-inset-top) 0 calc(10px + env(safe-area-inset-bottom)); opacity:0; pointer-events:none; visibility:hidden; transition:opacity .6s, visibility 0s .6s; }
 #film.on { opacity:1; pointer-events:auto; visibility:visible; transition:opacity .3s; }
 #film video { width:100%; height:100%; object-fit:contain; }
 #film .thin { margin:0; min-height:52px; padding:0 20px; }
