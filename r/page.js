@@ -80,12 +80,14 @@ var RecipePage = (() => {
   var ING = 1.55;
   var STEP = 1.48;
   var GAP = 0.6;
-  function body(r, w, h, max) {
+  var RULE = 1.32;
+  var AIR = 0.62;
+  function body(r, w, h, max, ruled = false) {
     const ing = linesOf(r.ing), steps = linesOf(r.steps), both = ing.length > 0 && steps.length > 0, narrow = w < 58;
     const wi = both && !narrow ? w * 0.38 : w, ws = both && !narrow ? w * 0.56 : w;
     let s = max, ok = false;
     for (; ; s *= 0.96) {
-      const hi = ing.reduce((a, l) => a + wrap(l, wi, s, BODY), 0) * s * ING, hs = steps.reduce((a, l) => a + wrap(l, ws, s, BODY) * STEP + GAP, 0) * s;
+      const hi = ing.reduce((a, l) => a + wrap(l, wi, s, BODY) * (ruled ? RULE : ING) + (ruled ? AIR : 0), 0) * s, hs = steps.reduce((a, l) => a + wrap(l, ws, s, BODY) * STEP + GAP, 0) * s;
       ok = (both && narrow ? hi + hs + s * 1.4 : Math.max(hi, hs)) <= h;
       if (ok || s <= MIN) break;
     }
@@ -129,6 +131,10 @@ var RecipePage = (() => {
       const s = Math.min(b.w / r.hand.w, b.h / r.hand.h), w = r.hand.w * s, h2 = r.hand.h * s, p = c.photo("hand", w * c.S / 100, h2 * c.S / 100);
       return `<div${p.tag}${part("hand")} style="${box({ x: b.x + (b.w - w) / 2, y: top ? b.y : b.y + (b.h - h2) / 2, w, h: h2 })}box-shadow:0 ${u(0.5)} ${u(1.8)} rgba(59,38,15,.28);${p.css}"></div>`;
     };
+    const face = (w, css) => {
+      const h2 = w * 1.235, m = w * 0.062, p = c.photo("who", (w - 2 * m) * c.S / 100, (h2 - 2 * m) * c.S / 100);
+      return `<div style="${css}width:${u(w)};height:${u(h2)};box-sizing:border-box;background:#fff;padding:${u(m)};box-shadow:0 ${u(0.4)} ${u(1.6)} rgba(58,36,12,.27)"><div${p.tag} style="width:100%;height:100%;${p.css}"></div></div>`;
+    };
     const pics = (b, edge = false) => {
       if (!r.food && c.edit && !(r.hand && ty)) return spot(edge ? { x: b.x + 9, y: b.y + 9, w: b.w - 18, h: b.h - 18 } : b, "food", "תמונה");
       if (!r.food) return paper(edge ? { x: b.x + 8, y: b.y + 8, w: b.w - 16, h: b.h - 16 } : b);
@@ -138,24 +144,28 @@ var RecipePage = (() => {
     };
     const foot = (x, w) => c.album ? `<div style="${box({ x, y: 93, w, h: 4 })}">${text(c.album, 2, `color:${soft};letter-spacing:.05em;white-space:nowrap;overflow:hidden;line-height:1.5`)}</div>` : "";
     const words = (b, o) => {
-      const al = o.mid ? "text-align:center;" : "", t = titleOf(r.title.trim() || (c.edit ? "שם המנה" : ""), b.w, o.max);
+      const al = o.mid ? "text-align:center;" : "", fw = r.who && o.only !== "steps" ? Math.max(13, Math.min(23, b.w * 0.3, b.h * 0.27)) : 0, beside = fw && !o.mid ? fw + 4 : 0;
+      const t = titleOf(r.title.trim() || (c.edit ? "שם המנה" : ""), b.w - beside, o.max);
       const say = o.say !== false && r.say.trim(), sz = Math.min(4.3, b.w * 0.058), sh = say ? wrap(r.say.trim(), b.w, sz, HAND) * sz * 1.2 + 2.5 : 0;
-      const headH = 2.5 * 1.5 + 1 + t.h + 1.6 + 0.2 + (o.only === "head" ? 0 : 3.4);
-      const head = text(r.by.trim() || (c.edit ? "השם שלך" : ""), 2.5, `color:${acc};letter-spacing:.04em;line-height:1.5;${al}`) + text(r.title.trim() || (c.edit ? "שם המנה" : ""), t.z, `color:${ink};line-height:1.12;margin-top:${u(1)};letter-spacing:.01em;${al}${r.title.trim() ? "" : "opacity:.4;"}`, "Bellefair,serif") + `<div style="width:${u(5)};height:${u(0.22)};background:${ink};opacity:.55;margin:${u(1.6)} ${o.mid ? "auto" : "0"} 0 auto"></div>`;
+      const above = fw && o.mid && o.only !== "head" ? fw * 1.235 + 3 : 0, headH = Math.max(2.5 * 1.5 + 1 + t.h + 1.6 + 0.2, beside ? fw * 1.235 : 0) + above + (o.only === "head" ? 0 : 3.4);
+      const head = (fw && o.mid ? face(fw, `margin:0 auto ${u(3)};`) : "") + text(r.by.trim() || (c.edit ? "השם שלך" : ""), 2.5, `color:${acc};letter-spacing:.04em;line-height:1.5;${al}`) + text(r.title.trim() || (c.edit ? "שם המנה" : ""), t.z, `color:${ink};line-height:1.12;margin-top:${u(1)};letter-spacing:.01em;${al}${r.title.trim() ? "" : "opacity:.4;"}`, "Bellefair,serif") + `<div style="width:${u(5)};height:${u(0.22)};background:${ink};opacity:.55;margin:${u(1.6)} ${o.mid ? "auto" : "0"} 0 auto"></div>`;
       const sayHtml = say ? text(say, sz, `color:${acc};line-height:1.2;${al}`, "'Gveret Levin',cursive") : "";
-      if (o.only === "head") return `<div${part("text")} style="${box(b)}display:flex;flex-direction:column;justify-content:center">${head}${sayHtml ? `<div style="margin-top:${u(5)}">${sayHtml}</div>` : ""}</div>`;
+      const side = beside ? face(fw, `position:absolute;right:${u(b.x + b.w - fw)};top:${u(b.y)};`) : "";
+      if (o.only === "head") return `${side}<div${part("text")} style="${box({ ...b, w: b.w - beside })}display:flex;flex-direction:column;justify-content:center">${head}${sayHtml ? `<div style="margin-top:${u(5)}">${sayHtml}</div>` : ""}</div>`;
       const top = o.only === "steps" ? 0 : headH, room = b.h - top - sh;
       let main2 = "";
       if (!ty && !r.hand && !c.edit) return words(b, { ...o, only: "head" });
       if (ty) {
-        const f = body(o.only ? { ...r, ing: o.only === "ing" ? r.ing : "", steps: o.only === "steps" ? r.steps : "" } : r, b.w, room, o.size);
+        const says = o.only ? { ...r, ing: o.only === "ing" ? r.ing : "", steps: o.only === "steps" ? r.steps : "" } : r;
+        const plain = body(says, b.w, room, o.size), lined = body(says, b.w, room - (say ? 3 : 0), o.size, true), ruled = !o.mid && plain.ing.length > 1 && lined.ok && lined.s >= Math.min(plain.s * 0.93, 2.35), f = ruled ? lined : plain;
+        const rule = `${Math.max(1, c.S * 14e-4).toFixed(1)}px solid ${dk ? "rgba(243,201,162,.42)" : "rgba(169,81,47,.36)"}`;
         if (!f.ok) tight = true;
-        const ing = f.ing.length ? `<div style="width:${u(f.wi)};flex:none">${f.ing.map((x) => text(x, f.s, `color:${ink};line-height:${ING};${al}`)).join("")}</div>` : "";
+        const ing = f.ing.length ? `<div style="width:${u(f.wi)};flex:none">${f.ing.map((x, i) => text(x, f.s, `color:${ink};line-height:${ruled ? RULE : ING};${al}${ruled ? `box-sizing:border-box;border-top:${rule};padding:${u(f.s * AIR / 2)} 0;${i === f.ing.length - 1 ? `border-bottom:${rule};` : ""}` : ""}`)).join("")}</div>` : "";
         const st = f.steps.length ? `<div style="width:${u(f.ws)};flex:none">${f.steps.map((x) => text(x, f.s, `color:${ink};line-height:${STEP};margin-bottom:${u(f.s * GAP)};${al}`)).join("")}</div>` : "";
         main2 = `<div${part("text")} style="${box({ x: b.x, y: b.y + top, w: b.w, h: room })}display:flex;${f.narrow ? `flex-direction:column;gap:${u(f.s * 1.4)}` : "justify-content:space-between"};direction:rtl">${ing}${st}</div>`;
       } else if (r.hand) main2 = paper({ x: b.x, y: b.y + top, w: b.w, h: room }, !o.mid);
       else if (c.edit) main2 = spot({ x: b.x, y: b.y + top, w: b.w, h: room }, "text", "המתכון");
-      return (o.only === "steps" ? "" : `<div${part("text")} style="${box({ ...b, h: headH })}">${head}</div>`) + main2 + (sayHtml ? `<div${part("text")} style="${box({ x: b.x, y: b.y + b.h - sh + 2, w: b.w, h: sh })}">${sayHtml}</div>` : "");
+      return (o.only === "steps" ? "" : `${side}<div${part("text")} style="${box({ ...b, w: b.w - beside, h: headH })}">${head}</div>`) + main2 + (sayHtml ? `<div${part("text")} style="${box({ x: b.x, y: b.y + b.h - sh + 2, w: b.w, h: sh })}">${sayHtml}</div>` : "");
     };
     const PAGE = { x: 12, y: 9.5, w: 76, h: 81 }, FULL = { x: 0, y: 0, w: 100, h: 100 }, IN = { x: 9, y: 9, w: 82, h: 82 };
     const main = () => words(PAGE, { max: 10.5, size: 3.1 }) + foot(12, 60);

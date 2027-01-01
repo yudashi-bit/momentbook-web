@@ -25,12 +25,21 @@ var GreetingPage = (() => {
     GREET_BGS: () => GREET_BGS,
     GREET_MAX: () => GREET_MAX,
     GREET_PAPER: () => GREET_PAPER,
+    LAST: () => LAST,
+    bigAndBright: () => bigAndBright,
+    canQuote: () => canQuote,
+    closing: () => closing,
     facing: () => facing,
     greetHtml: () => greetHtml,
     greetLays: () => greetLays,
     greetingPages: () => greetingPages,
+    namesHtml: () => namesHtml,
+    namesIn: () => namesIn,
     ownLook: () => ownLook,
-    spreadHtml: () => spreadHtml
+    repair: () => repair,
+    sentencesOf: () => sentencesOf,
+    spreadHtml: () => spreadHtml,
+    withQuote: () => withQuote
   });
   var FONT = {
     hand: { css: "'Gveret Levin',cursive", w: 0.5, k: 1 },
@@ -91,6 +100,12 @@ var GreetingPage = (() => {
     for (let s = b.max; s > 0.012; s *= 0.96) if (wrap(text, b.w, s * k, em).length * s * k * LINE <= b.h) return s * k;
     return 0.012 * k;
   }
+  function fitBig(text, f, w, h) {
+    const { k } = fontOf(f), em = letter(text, f) * 1.12, long = Math.max(1, ...text.split(/\s+/).map((x) => [...x].length));
+    for (let s = Math.min(0.24, w / (long * em * k)); s > 0.04; s *= 0.96) if (wrap(text, w, s * k, em).length * s * k * BIG_LINE <= h) return s * k;
+    return fit(text, f, { w, h, max: 0.085, min: 0.022 });
+  }
+  var BIG_LINE = 1.18;
   var fits = (text, f, b) => fit(text, f, b) >= b.min * fontOf(f).k * 0.97;
   var greetLays = (t, f, photo) => (photo ? WITH : ALONE).flatMap((l, i) => !i || !t || fits(t, f, room(l.words)) ? [i] : []);
   var clean = (t) => t.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
@@ -206,6 +221,72 @@ var GreetingPage = (() => {
     flush();
     return facing(between(units));
   }
+  var BRIGHT = [["#a9512f", "#eed3b4"], ["", "#dfe3d3"], ["#ecd9dc", "#7d3a22"], ["#e7c98f", ""]];
+  function bigAndBright(pages) {
+    const plain = (p) => {
+      const g = p?.gr?.[0], d = g?.d;
+      return !!g && !!d && !d.two && !d.lay && !d.at && !d.texts.length && !d.bg && !d.bg2 && !!g.t && g.t.length <= 48 && g.t.split("\n").length <= 3;
+    };
+    let k = 0;
+    return pages.map((p, i) => {
+      if (!plain(p)) return p;
+      const mate = pages[i ^ 1], pair = plain(mate), left = i % 2, now = BRIGHT[Math.floor(i / 2) % BRIGHT.length], other = mate?.gr?.[0]?.d, busy = !pair && !!mate && (!other || other.talls.length > 0 || !!(other.bg || other.bg2));
+      const bg = pair ? now[left] : busy ? "" : ["#eed3b4", "#dfe3d3", "#ecd9dc"][k++ % 3], g = p.gr[0];
+      return { ...p, gr: [{ ...g, d: { ...g.d, big: true, bg, bg2: bg } }] };
+    });
+  }
+  var sentencesOf = (t) => [...new Set((clean(t).match(/[^.!?\n]+[.!?]*/g) ?? []).map((x) => x.trim()).filter((x) => x.length >= 12 && x.length <= 90))];
+  var canQuote = (g) => !!g?.d && !!g.g && (!!g.d.quote || !g.d.two && !g.d.at && !g.d.texts.length && g.t.length >= 120 && sentencesOf(g.t).length > 1);
+  function withQuote(pages, g, quote, back) {
+    const units = [];
+    let done = false;
+    for (const p of pages.slice(1)) {
+      const one = p.gr?.[0];
+      if (one?.g === g.g && one?.d) {
+        if (done) continue;
+        done = true;
+        const { quote: _, side: __, ...d } = back?.d ?? one.d, now = { ...one, ...back ? { n: back.n, t: back.t } : {} };
+        units.push(quote ? [1, 0].map((side) => ({ ...p, gr: [{ ...now, d: { ...d, two: true, bg: d.bg || "#dfe3d3", bg2: d.bg2, quote, side } }] })) : [{ ...p, gr: [{ ...now, d: { ...d, two: false, ...back ? {} : { bg: one.o?.d.bg ?? d.bg }, side: 1 } }] }]);
+      } else units.push([p]);
+    }
+    return [pages[0], ...repair(units.flat())];
+  }
+  function repair(pages) {
+    const last = (p) => p.chap === "__names" || p.wt === LAST, body = pages.filter((p) => !last(p)), units = [];
+    const key = (p) => p.wt ?? (p.gr?.[0]?.d?.two || p.gr?.[0]?.d?.quote ? p.gr[0].g : void 0);
+    for (const p of body) {
+      const l = units[units.length - 1], k = key(p);
+      if (l && k && key(l[0]) === k) l.push(p);
+      else units.push([p]);
+    }
+    return closing(facing(units), pages.filter(last));
+  }
+  var LAST = "last";
+  var closing = (body, end) => [...body, ...[...end].sort((a, b) => (Number(a.chap === "__names") - Number(b.chap === "__names")) * (body.length % 2 ? -1 : 1))];
+  var namesIn = (pages) => {
+    const seen = /* @__PURE__ */ new Set();
+    return pages.flatMap((p) => p.gr ?? []).filter((g) => g.n.trim() && !seen.has(g.g ?? g.n) && !!seen.add(g.g ?? g.n)).map((g) => ({ n: g.n.trim(), f: g.f }));
+  };
+  function namesHtml(S, head, by) {
+    const px = (v) => `${(v * S).toFixed(1)}px`, W = 0.82, H = head ? 0.7 : 0.8, look = { hand: 1.12, soft: 0.74, print: 0.92, thin: 1.3 };
+    const size = (f) => look[f] ?? 1, gap = 0.9;
+    const rows = (s2) => {
+      let n = 1, x = 0;
+      for (const q of by) {
+        const w = [...q.n].length * s2 * size(q.f) * fontOf(q.f).w * 1.1 + s2 * gap;
+        if (x && x + w > W + s2 * gap) {
+          n++;
+          x = 0;
+        }
+        x += w;
+      }
+      return n;
+    };
+    let s = 0.062;
+    while (s > 0.014 && (rows(s) * s * 1.75 > H || by.some((q) => [...q.n].length * s * size(q.f) * fontOf(q.f).w * 1.1 > W))) s *= 0.97;
+    const ink = ["#2a1a12", "#a9512f", "#5c6b45", "#7d3a22"];
+    return `<div style="position:absolute;inset:0;background:${GREET_PAPER}"></div><div dir="rtl" style="position:absolute;left:${px(0.09)};width:${px(W)};top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center">` + (head ? `<div dir="auto" style="font-family:Bellefair,serif;font-size:${px(0.056)};line-height:1.2;margin-bottom:${px(0.045)};color:#2a1a12;text-align:center">${esc(head)}</div>` : "") + `<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:${px(s * gap)};row-gap:0">${by.map((q, i) => `<span dir="auto" style="font-family:${fontOf(q.f).css};${q.f === "thin" ? "font-weight:700;" : ""}font-size:${px(s * size(q.f))};line-height:${px(s * 1.75)};white-space:nowrap;color:${ink[i % 4]}">${esc(q.n)}</span>`).join("")}</div></div>`;
+  }
   var esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var isDark = (bg) => {
     const n = parseInt((bg || GREET_PAPER).slice(1), 16);
@@ -229,8 +310,8 @@ var GreetingPage = (() => {
       const c = Math.abs(Math.cos(deg * Math.PI / 180)), q = Math.abs(Math.sin(deg * Math.PI / 180));
       return [a * c + b * q, a * q + b * c];
     };
-    const words = (part, t, name, f, T, al) => {
-      const W = l.words, z = T?.z ?? 0.05, { paper, ink, acc } = on(T?.x ?? W.x), size = T ? Math.min(z, fit(t, f, { w: T.w, h: 1.2, max: z / fontOf(f).k, min: 0 })) : fit(t, f, room(W));
+    const words = (part, t, name, f, T, al, W = l.words, big = false) => {
+      const z = T?.z ?? 0.05, { paper, ink, acc } = on(T?.x ?? W.x), size = T ? Math.min(z, fit(t, f, { w: T.w, h: 1.2, max: z / fontOf(f).k, min: 0 })) : big ? fitBig(t, f, W.w, W.h - NAME * 1.3) : fit(t, f, room(W)), line = big && !T ? BIG_LINE : LINE;
       const h = wrap(t, T?.w ?? W.w, size, letter(t, f)).length * size * LINE + (name ? NAME * 0.85 : 0), w = T?.w ?? W.w * 0.9, x = T?.x ?? W.x + W.w / 2, y = T?.y ?? W.y + W.h / 2, a = (T?.r ?? 0) * Math.PI / 180;
       const [tw, th] = span(w, h, T?.r ?? 0), near = pics.filter((p) => {
         const [fw, fh] = span(p.w, p.h, p.r);
@@ -242,12 +323,12 @@ var GreetingPage = (() => {
       }));
       const look = inside ? `color:#fff;text-shadow:0 0 ${px(6e-3)} rgba(0,0,0,.7),0 0 ${px(0.022)} rgba(0,0,0,.65);` : near.length ? `background:${paper};box-shadow:0 0 0 ${px(0.024)} ${paper};` : "";
       const box = T ? `position:absolute;left:${px(T.x - T.w / 2)};top:${px(T.y)};width:${px(T.w)};transform:translateY(-50%) ${turn(T.r)};` : at(W) + `display:flex;flex-direction:column;justify-content:center;direction:rtl;align-items:${al === "right" ? "flex-start" : "center"};`;
-      return `<div style="${box}"><div data-part="${part}" style="${T ? "" : "width:fit-content;max-width:100%;"}${look}"><div dir="auto" data-greet style="font-family:${fontOf(f).css};${f === "thin" ? "font-weight:700;" : ""}font-size:${px(size)};line-height:${LINE};text-align:${al};white-space:pre-wrap;overflow-wrap:anywhere;color:${inside ? "#fff" : ink}">${esc(t)}</div>` + (name ? `<div dir="auto" data-name style="font-family:Bellefair,serif;font-size:${px(T ? Math.min(0.07, z) : 0.056)};line-height:1.2;margin-top:${px(0.014)};text-align:${al};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${inside ? "#fff" : acc}">${esc(name)}</div>` : "") + "</div></div>";
+      return `<div style="${box}"><div data-part="${part}" style="${T ? "" : "width:fit-content;max-width:100%;"}${look}"><div dir="auto" data-greet style="font-family:${fontOf(f).css};${f === "thin" ? "font-weight:700;" : ""}font-size:${px(size)};line-height:${line};${big ? "text-wrap:balance;" : ""}text-align:${al};white-space:pre-wrap;overflow-wrap:anywhere;color:${inside ? "#fff" : ink}">${esc(t)}</div>` + (name ? `<div dir="auto" data-name style="font-family:Bellefair,serif;font-size:${px(T ? Math.min(0.07, z) : 0.056)};line-height:1.2;margin-top:${px(0.014)};text-align:${al};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${inside ? "#fff" : acc}">${esc(name)}</div>` : "") + "</div></div>";
     };
     return `<div style="${at({ x: 0, y: 0, w: 1, h: 1 })}background:${on(0).paper}"></div><div style="${at({ x: 1, y: 0, w: 1, h: 1 })}background:${on(1).paper}"></div>` + over.map((p) => {
       const b = photo(p.w * S, p.h * S, p.i);
       return `<div${b.tag} data-part="p${p.i}" style="${at(p)}${p.r ? `transform:${turn(p.r)};` : ""}${b.css}"></div>`;
-    }).join("") + (!L && A.line ? `<div style="${at({ x: 1.055, y: 0.055, w: 0.89, h: 0.89 })}border:${px(3e-3)} solid ${on(1).acc};box-sizing:border-box;opacity:.55"></div>` : "") + words("text", g.t, g.n, g.f, d.at, l.al) + d.texts.map((x, i) => words(`t${i}`, x.t, "", x.f, x, "center")).join("");
+    }).join("") + (!L && A.line ? `<div style="${at({ x: 1.055, y: 0.055, w: 0.89, h: 0.89 })}border:${px(3e-3)} solid ${on(1).acc};box-sizing:border-box;opacity:.55"></div>` : "") + (d.quote ? words("quote", d.quote, "", g.f, void 0, "center", RIGHT, true) + words("text", g.t, g.n, g.f, void 0, "right", { ...RIGHT, x: 0.1 }) : words("text", g.t, g.n, g.f, d.at, l.al, l.words, !!d.big)) + d.texts.map((x, i) => words(`t${i}`, x.t, "", x.f, x, "center")).join("");
   }
   function greetHtml(p, c) {
     const own = p.gr[0];
